@@ -1,0 +1,1433 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Paparan Aset ICT</title>
+    
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- SheetJS (XLSX) CDN untuk membaca fail Excel (.xlsx, .xls) dan CSV -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Gaya tambahan untuk cetakan (Print-friendly) dan animasi halus */
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            body {
+                background-color: white !important;
+            }
+            .print-shadow-none {
+                box-shadow: none !important;
+                border: 1px solid #e2e8f0 !important;
+            }
+        }
+        
+        /* Custom scrollbar untuk jadual */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- ================= HEADER / NAVBAR ================= -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between py-4 gap-3">
+                <!-- Logo & Tajuk -->
+                <div class="flex items-center gap-3">
+                    <div class="bg-blue-600 text-white p-2.5 rounded-xl shadow-sm flex items-center justify-center">
+                        <i data-lucide="monitor-smartphone" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold text-slate-900 tracking-tight">Sistem Paparan Aset ICT</h1>
+                        <p class="text-xs text-slate-500 flex items-center gap-1.5 mt-0.5">
+                            <span id="dataSourceIndicator" class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span>
+                            <span id="dataSourceLabel">Sumber: Data Contoh Terbina</span>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Butang Tindakan Header -->
+                <div class="flex items-center gap-2.5 flex-wrap">
+                    <button onclick="window.print()" class="inline-flex items-center gap-2 px-3.5 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-xl hover:bg-slate-50 transition-colors shadow-sm">
+                        <i data-lucide="printer" class="w-4 h-4 text-slate-500"></i>
+                        <span class="hidden sm:inline">Cetak</span>
+                    </button>
+                    <button id="lockSessionHeaderBtn" onclick="lockAdminSession()" class="hidden inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium text-amber-700 bg-amber-50 border border-amber-200 rounded-xl hover:bg-amber-100 transition-colors shadow-sm" title="Kunci semula akses pentadbir">
+                        <i data-lucide="lock" class="w-4 h-4"></i>
+                        <span class="hidden sm:inline">Kunci Semula</span>
+                    </button>
+                    <button id="sourceModalBtn" onclick="requestSourceAccess()" class="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-xl hover:bg-blue-700 transition-colors shadow-sm">
+                        <i id="sourceBtnIcon" data-lucide="lock" class="w-4 h-4"></i>
+                        <span>Sumber Data / Spreadsheet</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ================= KANDUNGAN UTAMA ================= -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+
+        <!-- 1. KAD RINGKASAN (SUMMARY CARDS) -->
+        <section aria-label="Ringkasan Bilangan Aset">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                
+                <!-- Kad: Jumlah Keseluruhan -->
+                <button onclick="filterByCategoryCard('Semua')" id="card-Semua" class="summary-card text-left bg-white p-5 rounded-2xl border-2 border-blue-500 shadow-sm hover:shadow-md transition-all group relative overflow-hidden">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Jumlah Keseluruhan</p>
+                            <p id="count-total" class="text-3xl font-bold text-slate-900 mt-1">0</p>
+                        </div>
+                        <div class="p-3 bg-blue-50 text-blue-600 rounded-xl group-hover:scale-105 transition-transform">
+                            <i data-lucide="layers" class="w-6 h-6"></i>
+                        </div>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-3 flex items-center gap-1">
+                        <span>Klik untuk papar semua aset</span>
+                    </p>
+                </button>
+
+                <!-- Kad: Komputer -->
+                <button onclick="filterByCategoryCard('Komputer')" id="card-Komputer" class="summary-card text-left bg-white p-5 rounded-2xl border-2 border-transparent hover:border-indigo-300 shadow-sm hover:shadow-md transition-all group">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Bilangan Komputer</p>
+                            <p id="count-komputer" class="text-3xl font-bold text-indigo-600 mt-1">0</p>
+                        </div>
+                        <div class="p-3 bg-indigo-50 text-indigo-600 rounded-xl group-hover:scale-105 transition-transform">
+                            <i data-lucide="monitor" class="w-6 h-6"></i>
+                        </div>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-3">Desktop / PC Pejabat</p>
+                </button>
+
+                <!-- Kad: Laptop -->
+                <button onclick="filterByCategoryCard('Laptop')" id="card-Laptop" class="summary-card text-left bg-white p-5 rounded-2xl border-2 border-transparent hover:border-emerald-300 shadow-sm hover:shadow-md transition-all group">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Bilangan Laptop</p>
+                            <p id="count-laptop" class="text-3xl font-bold text-emerald-600 mt-1">0</p>
+                        </div>
+                        <div class="p-3 bg-emerald-50 text-emerald-600 rounded-xl group-hover:scale-105 transition-transform">
+                            <i data-lucide="laptop" class="w-6 h-6"></i>
+                        </div>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-3">Komputer Riba / Notebook</p>
+                </button>
+
+                <!-- Kad: Pencetak -->
+                <button onclick="filterByCategoryCard('Pencetak')" id="card-Pencetak" class="summary-card text-left bg-white p-5 rounded-2xl border-2 border-transparent hover:border-amber-300 shadow-sm hover:shadow-md transition-all group">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Bilangan Pencetak</p>
+                            <p id="count-pencetak" class="text-3xl font-bold text-amber-600 mt-1">0</p>
+                        </div>
+                        <div class="p-3 bg-amber-50 text-amber-600 rounded-xl group-hover:scale-105 transition-transform">
+                            <i data-lucide="printer" class="w-6 h-6"></i>
+                        </div>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-3">Printer / Mesin Cetak</p>
+                </button>
+
+            </div>
+        </section>
+
+        <!-- 2. BAHAGIAN CARIAN & PENAPIS -->
+        <section class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4 no-print">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+                
+                <!-- Bar Carian Utama (Fokus Nama Pengguna) -->
+                <div class="lg:col-span-6 relative">
+                    <label for="searchInput" class="sr-only">Cari Nama Pengguna atau Aset</label>
+                    <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
+                        <i data-lucide="search" class="w-5 h-5 text-slate-400"></i>
+                    </div>
+                    <input 
+                        type="text" 
+                        id="searchInput" 
+                        oninput="applyFilters()"
+                        placeholder="Cari Nama Pengguna untuk lihat peralatan di bawah seliaan (atau No. Aset, Lokasi, Model, IP)..." 
+                        class="block w-full pl-11 pr-10 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:bg-white transition-colors"
+                    >
+                    <button id="clearSearchBtn" onclick="clearSearchInput()" class="hidden absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600">
+                        <i data-lucide="x-circle" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <!-- Penapis Kategori -->
+                <div class="lg:col-span-2">
+                    <select id="categoryFilter" onchange="applyFilters()" class="block w-full py-2.5 px-3 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:bg-white">
+                        <option value="Semua">Semua Kategori</option>
+                        <option value="Komputer">Komputer</option>
+                        <option value="Laptop">Laptop</option>
+                        <option value="Pencetak">Pencetak</option>
+                    </select>
+                </div>
+
+                <!-- Penapis Lokasi -->
+                <div class="lg:col-span-3">
+                    <select id="locationFilter" onchange="applyFilters()" class="block w-full py-2.5 px-3 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:bg-white">
+                        <option value="Semua">Semua Lokasi</option>
+                        <!-- Diisi secara automatik oleh JavaScript -->
+                    </select>
+                </div>
+
+                <!-- Butang Reset -->
+                <div class="lg:col-span-1">
+                    <button onclick="resetAllFilters()" title="Set Semula Penapis" class="w-full h-full py-2.5 px-3 inline-flex items-center justify-center gap-1.5 text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors">
+                        <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                        <span class="lg:hidden">Reset</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Banner Ringkasan Seliaan (Dipaparkan apabila membuat carian) -->
+            <div id="supervisionBanner" class="hidden bg-blue-50 border border-blue-200 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5 text-blue-900">
+                    <div class="p-1.5 bg-blue-100 rounded-lg text-blue-700">
+                        <i data-lucide="user-check" class="w-5 h-5"></i>
+                    </div>
+                    <div class="text-sm" id="supervisionText">
+                        <!-- Teks dinamik -->
+                    </div>
+                </div>
+                <div id="supervisionBreakdown" class="flex items-center gap-2 flex-wrap text-xs font-medium">
+                    <!-- Lencana pecahan kategori -->
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. JADUAL DATA ASET -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden print-shadow-none">
+            <div class="px-5 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <h2 class="text-base font-semibold text-slate-900 flex items-center gap-2">
+                    <i data-lucide="table-2" class="w-4 h-4 text-slate-500"></i>
+                    Senarai Rekod Peralatan ICT
+                </h2>
+                <span id="tableResultCount" class="text-xs font-medium text-slate-500 bg-slate-100 px-3 py-1 rounded-full">
+                    Memaparkan 0 daripada 0 rekod
+                </span>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600 uppercase tracking-wider">
+                            <th class="py-3.5 px-4 whitespace-nowrap">Kategori</th>
+                            <th class="py-3.5 px-4 whitespace-nowrap">Nama Pengguna</th>
+                            <th class="py-3.5 px-4 whitespace-nowrap">Lokasi</th>
+                            <th class="py-3.5 px-4 whitespace-nowrap">Model</th>
+                            <th class="py-3.5 px-4 whitespace-nowrap">No. Aset</th>
+                            <th class="py-3.5 px-4 whitespace-nowrap">Serial Number</th>
+                            <th class="py-3.5 px-4 whitespace-nowrap">Hostname / IP Address</th>
+                            <th class="py-3.5 px-4 min-w-[200px]">Spesifikasi Peralatan</th>
+                        </tr>
+                    </thead>
+                    <tbody id="assetTableBody" class="divide-y divide-slate-200 text-sm">
+                        <!-- Baris jadual dijana oleh JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Keadaan Kosong (Tiada rekod ditemui) -->
+            <div id="emptyState" class="hidden py-14 px-4 text-center">
+                <div class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-slate-100 text-slate-400 mb-3">
+                    <i data-lucide="search-x" class="w-7 h-7"></i>
+                </div>
+                <h3 class="text-base font-semibold text-slate-900">Tiada rekod ditemui</h3>
+                <p class="text-sm text-slate-500 mt-1 max-w-md mx-auto">
+                    Tiada peralatan yang sepadan dengan carian atau penapis anda. Cuba gunakan kata kunci lain atau set semula penapis.
+                </p>
+                <button onclick="resetAllFilters()" class="mt-4 inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-xl transition-colors">
+                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                    Set Semula Penapis
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ================= FOOTER ================= -->
+    <footer class="bg-white border-t border-slate-200 py-4 mt-auto no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
+            <p>&copy; 2026 Sistem Paparan Aset ICT. Laman Web Statik Pengurusan Inventori.</p>
+            <p>Klik pada mana-mana baris jadual untuk melihat butiran penuh peralatan.</p>
+        </div>
+    </footer>
+
+    <!-- ================= MODAL 1: BUTIRAN PERALATAN ================= -->
+    <div id="detailModal" class="fixed inset-0 z-50 hidden overflow-y-auto no-print" aria-labelledby="detailModalTitle" role="dialog" aria-modal="true">
+        <div class="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:p-0">
+            <!-- Backdrop -->
+            <div onclick="closeDetailModal()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm transition-opacity"></div>
+
+            <!-- Panel Modal -->
+            <div class="relative inline-block w-full max-w-lg p-6 my-8 overflow-hidden text-left align-middle transition-all transform bg-white shadow-xl rounded-2xl border border-slate-200">
+                <div class="flex items-start justify-between border-b border-slate-100 pb-4">
+                    <div class="flex items-center gap-3">
+                        <div id="modalCategoryIcon" class="p-2.5 rounded-xl bg-blue-50 text-blue-600">
+                            <i data-lucide="monitor" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <span id="modalCategoryBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                                Kategori
+                            </span>
+                            <h3 id="detailModalTitle" class="text-lg font-bold text-slate-900 mt-1">Model Peralatan</h3>
+                        </div>
+                    </div>
+                    <button onclick="closeDetailModal()" class="p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-lg transition-colors">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <div class="mt-4 space-y-3.5 text-sm">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+                            <p class="text-xs text-slate-500 font-medium">Nama Pengguna (Seliaan)</p>
+                            <p id="modalUser" class="font-semibold text-slate-900 mt-0.5">-</p>
+                        </div>
+                        <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+                            <p class="text-xs text-slate-500 font-medium">Lokasi</p>
+                            <p id="modalLocation" class="font-semibold text-slate-900 mt-0.5">-</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-100 flex items-center justify-between">
+                        <div>
+                            <p class="text-xs text-slate-500 font-medium">No. Aset</p>
+                            <p id="modalAssetNo" class="font-mono font-semibold text-slate-900 mt-0.5">-</p>
+                        </div>
+                        <button onclick="copyField('modalAssetNo', 'No. Aset')" class="p-2 text-slate-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors" title="Salin No. Aset">
+                            <i data-lucide="copy" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-100 flex items-center justify-between">
+                        <div>
+                            <p class="text-xs text-slate-500 font-medium">Serial Number</p>
+                            <p id="modalSerial" class="font-mono font-semibold text-slate-900 mt-0.5">-</p>
+                        </div>
+                        <button onclick="copyField('modalSerial', 'Serial Number')" class="p-2 text-slate-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors" title="Salin Serial Number">
+                            <i data-lucide="copy" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-100 flex items-center justify-between">
+                        <div>
+                            <p class="text-xs text-slate-500 font-medium">Hostname / IP Address</p>
+                            <p id="modalHostIp" class="font-mono font-semibold text-slate-900 mt-0.5">-</p>
+                        </div>
+                        <button onclick="copyField('modalHostIp', 'Hostname / IP')" class="p-2 text-slate-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors" title="Salin Hostname / IP">
+                            <i data-lucide="copy" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+                        <p class="text-xs text-slate-500 font-medium">Spesifikasi Peralatan</p>
+                        <p id="modalSpecs" class="text-slate-800 mt-1 leading-relaxed">-</p>
+                    </div>
+                </div>
+
+                <div class="mt-6 flex items-center justify-between pt-4 border-t border-slate-100">
+                    <button id="modalFilterUserBtn" class="inline-flex items-center gap-1.5 text-xs font-medium text-blue-600 hover:text-blue-800">
+                        <i data-lucide="search" class="w-3.5 h-3.5"></i>
+                        Lihat semua aset pengguna ini
+                    </button>
+                    <button onclick="closeDetailModal()" class="px-4 py-2 text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors">
+                        Tutup
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL 2: SUMBER DATA / SPREADSHEET ================= -->
+    <div id="sourceModal" class="fixed inset-0 z-50 hidden overflow-y-auto no-print" aria-labelledby="sourceModalTitle" role="dialog" aria-modal="true">
+        <div class="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:p-0">
+            <!-- Backdrop -->
+            <div onclick="closeSourceModal()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm transition-opacity"></div>
+
+            <!-- Panel Modal -->
+            <div class="relative inline-block w-full max-w-xl p-6 my-8 overflow-hidden text-left align-middle transition-all transform bg-white shadow-xl rounded-2xl border border-slate-200">
+                <div class="flex items-center justify-between border-b border-slate-200 pb-4">
+                    <div class="flex items-center gap-2.5">
+                        <div class="p-2 bg-blue-50 text-blue-600 rounded-xl">
+                            <i data-lucide="file-spreadsheet" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h3 id="sourceModalTitle" class="text-base font-bold text-slate-900">Sumber Data / Spreadsheet</h3>
+                            <p class="text-xs text-slate-500">Sambung Google Sheets (CSV) atau muat naik fail Excel/CSV</p>
+                        </div>
+                    </div>
+                    <button onclick="closeSourceModal()" class="p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-lg transition-colors">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <!-- Tab Pilihan Sumber -->
+                <div class="flex p-1 bg-slate-100 rounded-xl mt-4">
+                    <button id="tabBtnGsheets" onclick="switchSourceTab('gsheets')" class="flex-1 py-2 px-3 text-sm font-medium rounded-lg bg-white text-blue-600 shadow-sm transition-all">
+                        Google Sheets (CSV)
+                    </button>
+                    <button id="tabBtnUpload" onclick="switchSourceTab('upload')" class="flex-1 py-2 px-3 text-sm font-medium rounded-lg text-slate-600 hover:text-slate-900 transition-all">
+                        Muat Naik Fail Excel / CSV
+                    </button>
+                </div>
+
+                <!-- Kandungan Tab 1: Google Sheets -->
+                <div id="tabContentGsheets" class="mt-4 space-y-4">
+                    <div>
+                        <label for="gsheetUrlInput" class="block text-sm font-medium text-slate-700 mb-1.5">
+                            Pautan CSV Google Sheets ("Publish to web")
+                        </label>
+                        <input
+                            type="url"
+                            id="gsheetUrlInput"
+                            placeholder="https://docs.google.com/spreadsheets/d/e/.../pub?output=csv"
+                            class="block w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:bg-white transition-colors"
+                        >
+                    </div>
+                    <div class="bg-blue-50 border border-blue-100 rounded-xl p-3 text-xs text-blue-800 space-y-1">
+                        <p class="font-semibold">Cara mendapatkan pautan CSV dari Google Sheets:</p>
+                        <ol class="list-decimal list-inside space-y-0.5 text-blue-700">
+                            <li>Buka Google Sheets anda, klik <strong>File &gt; Share &gt; Publish to web</strong>.</li>
+                            <li>Pilih helaian (sheet) dan tukar format kepada <strong>Comma-separated values (.csv)</strong>.</li>
+                            <li>Klik <strong>Publish</strong>, salin pautan dan tampal di ruangan di atas.</li>
+                        </ol>
+                    </div>
+                    <button id="loadGsheetBtn" onclick="loadFromGoogleSheets()" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-xl transition-colors shadow-sm">
+                        <i data-lucide="cloud-download" class="w-4 h-4"></i>
+                        <span>Muat Data Google Sheets</span>
+                    </button>
+                </div>
+
+                <!-- Kandungan Tab 2: Muat Naik Fail -->
+                <div id="tabContentUpload" class="hidden mt-4 space-y-4">
+                    <div id="dropZone" onclick="document.getElementById('fileUploadInput').click()" class="border-2 border-dashed border-slate-300 hover:border-blue-400 hover:bg-slate-50 rounded-2xl p-8 text-center cursor-pointer transition-colors">
+                        <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-blue-50 text-blue-600 mb-3">
+                            <i data-lucide="upload-cloud" class="w-6 h-6"></i>
+                        </div>
+                        <p class="text-sm font-semibold text-slate-800">Klik untuk pilih fail atau seret fail ke sini</p>
+                        <p class="text-xs text-slate-500 mt-1">Menyokong fail Excel (<code>.xlsx</code>, <code>.xls</code>) dan <code>.csv</code></p>
+                        <input type="file" id="fileUploadInput" accept=".xlsx,.xls,.csv" onchange="handleFileUpload(event)" class="hidden">
+                    </div>
+                </div>
+
+                <!-- Bahagian Bawah Modal: Templat, Reset & Kunci Semula -->
+                <div class="mt-6 pt-4 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-2.5">
+                    <button onclick="downloadCsvTemplate()" class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-xl transition-colors">
+                        <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                        Muat Turun Templat CSV
+                    </button>
+                    <div class="flex items-center gap-2 w-full sm:w-auto">
+                        <button onclick="resetToSampleData()" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-medium text-amber-700 bg-amber-50 hover:bg-amber-100 rounded-xl transition-colors">
+                            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                            Reset Data Contoh
+                        </button>
+                        <button onclick="lockAdminSession()" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors">
+                            <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+                            Kunci Semula
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL 3: PENGESAHAN KATA LALUAN ================= -->
+    <div id="passwordModal" class="fixed inset-0 z-50 hidden overflow-y-auto no-print" aria-labelledby="passwordModalTitle" role="dialog" aria-modal="true">
+        <div class="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:p-0">
+            <!-- Backdrop -->
+            <div onclick="closePasswordModal()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm transition-opacity"></div>
+
+            <!-- Panel Modal -->
+            <div class="relative inline-block w-full max-w-md p-6 my-8 overflow-hidden text-left align-middle transition-all transform bg-white shadow-xl rounded-2xl border border-slate-200">
+                <div class="flex items-center justify-between border-b border-slate-200 pb-4">
+                    <div class="flex items-center gap-2.5">
+                        <div class="p-2 bg-amber-50 text-amber-600 rounded-xl">
+                            <i data-lucide="shield-check" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h3 id="passwordModalTitle" class="text-base font-bold text-slate-900">Pengesahan Pentadbir</h3>
+                            <p class="text-xs text-slate-500">Akses terhad untuk mengurus data spreadsheet</p>
+                        </div>
+                    </div>
+                    <button onclick="closePasswordModal()" class="p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-lg transition-colors">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <form onsubmit="verifyPassword(event)" class="mt-5 space-y-4">
+                    <div>
+                        <label for="adminPasswordInput" class="block text-sm font-medium text-slate-700 mb-1.5">
+                            Masukkan Kata Laluan
+                        </label>
+                        <div class="relative">
+                            <input
+                                type="password"
+                                id="adminPasswordInput"
+                                autocomplete="off"
+                                placeholder="Masukkan kata laluan pentadbir..."
+                                oninput="hidePasswordError()"
+                                class="block w-full pl-3.5 pr-10 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:bg-white transition-colors"
+                            >
+                            <button type="button" onclick="togglePasswordVisibility()" class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600" title="Tunjuk / Sembunyi Kata Laluan">
+                                <i id="passwordEyeIcon" data-lucide="eye" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                        <p id="passwordErrorMsg" class="hidden mt-2 text-xs font-medium text-red-600 flex items-center gap-1.5">
+                            <i data-lucide="alert-circle" class="w-3.5 h-3.5 shrink-0"></i>
+                            <span>Kata laluan salah. Sila cuba lagi.</span>
+                        </p>
+                    </div>
+
+                    <div class="flex items-center justify-end gap-2 pt-2">
+                        <button type="button" onclick="closePasswordModal()" class="px-4 py-2 text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors">
+                            Batal
+                        </button>
+                        <button type="submit" class="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-xl transition-colors shadow-sm">
+                            <i data-lucide="unlock" class="w-4 h-4"></i>
+                            <span>Buka Kunci</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= TOAST NOTIFICATION ================= -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none no-print"></div>
+
+    <!-- ================= JAVASCRIPT UTAMA ================= -->
+    <script>
+        /**
+         * ============================================================================
+         * KONFIGURASI PAUTAN GOOGLE SHEETS TETAP (PILIHAN)
+         * ============================================================================
+         * Jika anda ingin menghoskan laman web statik ini di GitHub Pages, Netlify, 
+         * atau pelayan dalaman dan mahu ia memuatkan Google Sheets anda secara automatik,
+         * tampal pautan CSV "Publish to web" anda di bawah ini:
+         */
+        const DEFAULT_SHEET_CSV_URL = "";
+
+        /**
+         * DATA CONTOH TERBINA (SAMPLE DATA)
+         * Mengandungi 14 rekod peralatan ICT pejabat di Malaysia.
+         * Beberapa pengguna menyelia lebih daripada satu peralatan untuk menunjukkan
+         * fungsi carian mengikut Nama Pengguna.
+         */
+        const SAMPLE_DATA = [
+            {
+                kategori: "Laptop",
+                namaPengguna: "Ahmad bin Ismail",
+                lokasi: "Bahagian Pengurusan ICT, Aras 3",
+                model: "Dell Latitude 5430",
+                noAset: "KKM/ICT/2024/L001",
+                serialNumber: "DL5430-892341A",
+                hostnameIp: "ICT-AHMAD-LT / 10.22.14.101",
+                spesifikasi: "Intel Core i7-1265U, 16GB RAM, 512GB NVMe SSD, Windows 11 Pro"
+            },
+            {
+                kategori: "Pencetak",
+                namaPengguna: "Ahmad bin Ismail",
+                lokasi: "Bahagian Pengurusan ICT, Aras 3",
+                model: "HP LaserJet Pro M404dn",
+                noAset: "KKM/ICT/2023/P012",
+                serialNumber: "HPLJ-40499821",
+                hostnameIp: "PRN-ICT-A3 / 10.22.14.201",
+                spesifikasi: "Monochrome Laser, Duplex Auto, Rangkaian Ethernet LAN"
+            },
+            {
+                kategori: "Komputer",
+                namaPengguna: "Siti Nurhaliza binti Hassan",
+                lokasi: "Unit Kewangan & Akaun, Aras 2",
+                model: "HP ProDesk 600 G6 SFF",
+                noAset: "KKM/KEW/2023/PC015",
+                serialNumber: "HP600G6-771209B",
+                hostnameIp: "KEW-SITI-PC / 10.22.12.45",
+                spesifikasi: "Intel Core i5-10500, 16GB RAM, 512GB SSD, Monitor 24\" IPS, Win 11 Pro"
+            },
+            {
+                kategori: "Pencetak",
+                namaPengguna: "Siti Nurhaliza binti Hassan",
+                lokasi: "Unit Kewangan & Akaun, Aras 2",
+                model: "Epson EcoTank L5290",
+                noAset: "KKM/KEW/2024/P004",
+                serialNumber: "EPS-L5290-33412",
+                hostnameIp: "PRN-KEW-02 / 10.22.12.210",
+                spesifikasi: "All-in-One Warna (Print, Scan, Copy, Fax), Wi-Fi & LAN, ADF"
+            },
+            {
+                kategori: "Komputer",
+                namaPengguna: "Mohd Faizal bin Abdullah",
+                lokasi: "Unit Sumber Manusia, Aras 2",
+                model: "Lenovo ThinkCentre M70q Tiny",
+                noAset: "KKM/SM/2023/PC008",
+                serialNumber: "LNV-M70Q-550192",
+                hostnameIp: "SM-FAIZAL-PC / 10.22.12.88",
+                spesifikasi: "Intel Core i5-12400T, 8GB RAM, 512GB SSD, Monitor 22\" FHD"
+            },
+            {
+                kategori: "Laptop",
+                namaPengguna: "Mohd Faizal bin Abdullah",
+                lokasi: "Unit Sumber Manusia, Aras 2",
+                model: "Lenovo ThinkPad E14 Gen 4",
+                noAset: "KKM/SM/2024/L009",
+                serialNumber: "LNV-E14G4-90182",
+                hostnameIp: "SM-FAIZAL-LT / 10.22.12.112",
+                spesifikasi: "Intel Core i5-1235U, 16GB RAM, 512GB SSD, 14\" FHD, Win 11 Pro"
+            },
+            {
+                kategori: "Laptop",
+                namaPengguna: "Nurul Ain binti Yusof",
+                lokasi: "Bahagian Perolehan, Aras 4",
+                model: "HP EliteBook 840 G9",
+                noAset: "KKM/PER/2024/L018",
+                serialNumber: "HPEB-840G9-4410",
+                hostnameIp: "PER-AIN-LT / 10.22.16.33",
+                spesifikasi: "Intel Core i7-1255U, 16GB DDR5, 1TB SSD, 14\" WUXGA, Win 11 Pro"
+            },
+            {
+                kategori: "Komputer",
+                namaPengguna: "Tan Wei Ming",
+                lokasi: "Bahagian Pengurusan ICT, Aras 3",
+                model: "Dell OptiPlex 7010 Tower",
+                noAset: "KKM/ICT/2024/PC022",
+                serialNumber: "DL7010-663218C",
+                hostnameIp: "ICT-WEIMING-PC / 10.22.14.105",
+                spesifikasi: "Intel Core i7-13700, 32GB RAM, 1TB NVMe SSD, Dual Monitor 24\""
+            },
+            {
+                kategori: "Pencetak",
+                namaPengguna: "Tan Wei Ming",
+                lokasi: "Bahagian Pengurusan ICT, Aras 3",
+                model: "Brother HL-L2375DW",
+                noAset: "KKM/ICT/2022/P007",
+                serialNumber: "BRT-2375-119044",
+                hostnameIp: "PRN-ICT-LAB / 10.22.14.205",
+                spesifikasi: "Mono Laser Printer, Auto Duplex, Wireless & Wired Network"
+            },
+            {
+                kategori: "Komputer",
+                namaPengguna: "Kavitha a/p Subramaniam",
+                lokasi: "Unit Pentadbiran Am, Aras 1",
+                model: "Acer Veriton X2690G",
+                noAset: "KKM/ADM/2023/PC003",
+                serialNumber: "ACR-VX269-88210",
+                hostnameIp: "ADM-KAVITHA-PC / 10.22.10.24",
+                spesifikasi: "Intel Core i5-12400, 8GB RAM, 512GB SSD, Monitor 23.8\" FHD"
+            },
+            {
+                kategori: "Pencetak",
+                namaPengguna: "Kavitha a/p Subramaniam",
+                lokasi: "Unit Pentadbiran Am, Aras 1",
+                model: "Canon imageCLASS MF264dw",
+                noAset: "KKM/ADM/2023/P002",
+                serialNumber: "CNN-MF264-77419",
+                hostnameIp: "PRN-ADM-KAUNTER / 10.22.10.200",
+                spesifikasi: "3-in-1 Mono Laser (Print, Scan, Copy), Duplex, LAN/Wi-Fi"
+            },
+            {
+                kategori: "Laptop",
+                namaPengguna: "Dayangku Aisyah binti Awang",
+                lokasi: "Bahagian Perancangan Strategik, Aras 4",
+                model: "Dell XPS 13 9315",
+                noAset: "KKM/STR/2024/L025",
+                serialNumber: "DLXPS-9315-3091",
+                hostnameIp: "STR-AISYAH-LT / 10.22.16.77",
+                spesifikasi: "Intel Core i7-1250U, 16GB RAM, 512GB SSD, 13.4\" FHD+, Win 11 Pro"
+            },
+            {
+                kategori: "Komputer",
+                namaPengguna: "Zulkifli bin Omar",
+                lokasi: "Unit Logistik & Stor, Aras Bawah",
+                model: "HP ProOne 440 G9 All-in-One",
+                noAset: "KKM/LOG/2023/PC019",
+                serialNumber: "HP440G9-992014",
+                hostnameIp: "LOG-ZUL-AIO / 10.22.10.90",
+                spesifikasi: "Intel Core i5-12500T, 8GB RAM, 512GB SSD, Skrin 23.8\" AIO"
+            },
+            {
+                kategori: "Pencetak",
+                namaPengguna: "Zulkifli bin Omar",
+                lokasi: "Unit Logistik & Stor, Aras Bawah",
+                model: "HP Color LaserJet Pro MFP M479fdw",
+                noAset: "KKM/LOG/2024/P015",
+                serialNumber: "HPM479-551280",
+                hostnameIp: "PRN-LOG-STOR / 10.22.10.215",
+                spesifikasi: "Color Laser Multifunction, Duplex, Skrin Sentuh, LAN & Wi-Fi"
+            }
+        ];
+
+        // State Aplikasi
+        let allAssets = [];
+        let filteredAssets = [];
+        let isAdminUnlocked = false;
+
+        // Kata laluan pentadbir untuk akses Sumber Data / Spreadsheet
+        const ADMIN_PASSWORD = 'adminpkbmukahict';
+
+        // Kunci localStorage
+        const STORAGE_KEY_URL = 'ict_asset_gsheet_url';
+        const STORAGE_KEY_DATA = 'ict_asset_saved_data';
+        const STORAGE_KEY_SOURCE = 'ict_asset_saved_source';
+
+        // ================= INISIALISASI =================
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            setupDragAndDrop();
+            updateAdminLockUI();
+
+            // 1. Semak jika ada pautan Google Sheets disimpan atau ditetapkan secara tetap
+            const savedUrl = localStorage.getItem(STORAGE_KEY_URL) || DEFAULT_SHEET_CSV_URL;
+            if (savedUrl) {
+                document.getElementById('gsheetUrlInput').value = savedUrl;
+                fetchGoogleSheetCsv(savedUrl, true);
+                return;
+            }
+
+            // 2. Semak jika ada data fail dimuat naik tersimpan dalam localStorage
+            const savedDataRaw = localStorage.getItem(STORAGE_KEY_DATA);
+            const savedSourceName = localStorage.getItem(STORAGE_KEY_SOURCE);
+            if (savedDataRaw) {
+                try {
+                    const parsedSaved = JSON.parse(savedDataRaw);
+                    if (Array.isArray(parsedSaved) && parsedSaved.length > 0) {
+                        loadDataset(parsedSaved, savedSourceName || 'Fail Tersimpan', 'amber');
+                        return;
+                    }
+                } catch (e) {
+                    console.error('Ralat membaca data tersimpan:', e);
+                }
+            }
+
+            // 3. Jika tiada, muatkan data contoh terbina
+            loadDataset(SAMPLE_DATA, 'Data Contoh Terbina', 'emerald');
+        });
+
+        // ================= PENGURUSAN DATA =================
+        function loadDataset(data, sourceName, indicatorColor = 'emerald') {
+            allAssets = data;
+            updateDataSourceBadge(sourceName, indicatorColor);
+            populateLocationDropdown();
+            updateSummaryCards();
+            applyFilters();
+        }
+
+        function updateDataSourceBadge(label, color) {
+            const labelEl = document.getElementById('dataSourceLabel');
+            const dotEl = document.getElementById('dataSourceIndicator');
+            labelEl.textContent = `Sumber: ${label}`;
+            
+            dotEl.className = 'inline-block w-2 h-2 rounded-full';
+            if (color === 'blue') dotEl.classList.add('bg-blue-500');
+            else if (color === 'amber') dotEl.classList.add('bg-amber-500');
+            else dotEl.classList.add('bg-emerald-500');
+        }
+
+        function updateSummaryCards() {
+            const total = allAssets.length;
+            const komputer = allAssets.filter(a => a.kategori === 'Komputer').length;
+            const laptop = allAssets.filter(a => a.kategori === 'Laptop').length;
+            const pencetak = allAssets.filter(a => a.kategori === 'Pencetak').length;
+
+            document.getElementById('count-total').textContent = total;
+            document.getElementById('count-komputer').textContent = komputer;
+            document.getElementById('count-laptop').textContent = laptop;
+            document.getElementById('count-pencetak').textContent = pencetak;
+        }
+
+        function populateLocationDropdown() {
+            const select = document.getElementById('locationFilter');
+            const currentVal = select.value;
+            const locations = [...new Set(allAssets.map(a => a.lokasi).filter(Boolean))].sort();
+
+            select.innerHTML = '<option value="Semua">Semua Lokasi</option>';
+            locations.forEach(loc => {
+                const opt = document.createElement('option');
+                opt.value = loc;
+                opt.textContent = loc;
+                select.appendChild(opt);
+            });
+
+            if (locations.includes(currentVal)) {
+                select.value = currentVal;
+            }
+        }
+
+        // ================= PENAPISAN & CARIAN =================
+        function filterByCategoryCard(category) {
+            document.getElementById('categoryFilter').value = category;
+            applyFilters();
+        }
+
+        function updateActiveCardUI(activeCategory) {
+            const cards = ['Semua', 'Komputer', 'Laptop', 'Pencetak'];
+            const borderColors = {
+                'Semua': 'border-blue-500',
+                'Komputer': 'border-indigo-500',
+                'Laptop': 'border-emerald-500',
+                'Pencetak': 'border-amber-500'
+            };
+
+            cards.forEach(cat => {
+                const el = document.getElementById(`card-${cat}`);
+                el.classList.remove('border-blue-500', 'border-indigo-500', 'border-emerald-500', 'border-amber-500', 'border-transparent');
+                if (cat === activeCategory) {
+                    el.classList.add(borderColors[cat]);
+                } else {
+                    el.classList.add('border-transparent');
+                }
+            });
+        }
+
+        function applyFilters() {
+            const searchQuery = document.getElementById('searchInput').value.trim().toLowerCase();
+            const category = document.getElementById('categoryFilter').value;
+            const location = document.getElementById('locationFilter').value;
+
+            // Papar/sorok butang padam carian
+            const clearBtn = document.getElementById('clearSearchBtn');
+            clearBtn.classList.toggle('hidden', searchQuery.length === 0);
+
+            updateActiveCardUI(category);
+
+            filteredAssets = allAssets.filter(item => {
+                const matchesCategory = category === 'Semua' || item.kategori === category;
+                const matchesLocation = location === 'Semua' || item.lokasi === location;
+                
+                if (!matchesCategory || !matchesLocation) return false;
+
+                if (!searchQuery) return true;
+
+                // Carian merangkumi Nama Pengguna dan semua medan penting
+                return (
+                    (item.namaPengguna || '').toLowerCase().includes(searchQuery) ||
+                    (item.lokasi || '').toLowerCase().includes(searchQuery) ||
+                    (item.model || '').toLowerCase().includes(searchQuery) ||
+                    (item.noAset || '').toLowerCase().includes(searchQuery) ||
+                    (item.serialNumber || '').toLowerCase().includes(searchQuery) ||
+                    (item.hostnameIp || '').toLowerCase().includes(searchQuery) ||
+                    (item.spesifikasi || '').toLowerCase().includes(searchQuery) ||
+                    (item.kategori || '').toLowerCase().includes(searchQuery)
+                );
+            });
+
+            renderTable();
+            updateSupervisionBanner(searchQuery);
+        }
+
+        function updateSupervisionBanner(searchQuery) {
+            const banner = document.getElementById('supervisionBanner');
+            const textEl = document.getElementById('supervisionText');
+            const breakdownEl = document.getElementById('supervisionBreakdown');
+
+            if (!searchQuery || filteredAssets.length === 0) {
+                banner.classList.add('hidden');
+                return;
+            }
+
+            // Semak jika hasil carian merujuk kepada satu Nama Pengguna tertentu
+            const uniqueUsers = [...new Set(filteredAssets.map(a => a.namaPengguna).filter(Boolean))];
+            const rawQuery = document.getElementById('searchInput').value.trim();
+
+            if (uniqueUsers.length === 1) {
+                textEl.innerHTML = `Menunjukkan <strong>${filteredAssets.length} peralatan</strong> di bawah seliaan <strong>${escapeHtml(uniqueUsers[0])}</strong>.`;
+            } else {
+                textEl.innerHTML = `Menunjukkan <strong>${filteredAssets.length} peralatan</strong> sepadan dengan carian "<strong>${escapeHtml(rawQuery)}</strong>" (${uniqueUsers.length} pengguna).`;
+            }
+
+            // Pecahan kategori bagi hasil carian
+            const cKomp = filteredAssets.filter(a => a.kategori === 'Komputer').length;
+            const cLap = filteredAssets.filter(a => a.kategori === 'Laptop').length;
+            const cPen = filteredAssets.filter(a => a.kategori === 'Pencetak').length;
+
+            let badges = '';
+            if (cKomp > 0) badges += `<span class="px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-800">${cKomp} Komputer</span>`;
+            if (cLap > 0) badges += `<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">${cLap} Laptop</span>`;
+            if (cPen > 0) badges += `<span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">${cPen} Pencetak</span>`;
+
+            breakdownEl.innerHTML = badges;
+            banner.classList.remove('hidden');
+        }
+
+        function clearSearchInput() {
+            document.getElementById('searchInput').value = '';
+            applyFilters();
+            document.getElementById('searchInput').focus();
+        }
+
+        function resetAllFilters() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('categoryFilter').value = 'Semua';
+            document.getElementById('locationFilter').value = 'Semua';
+            applyFilters();
+        }
+
+        // ================= PAPARAN JADUAL =================
+        function renderTable() {
+            const tbody = document.getElementById('assetTableBody');
+            const emptyState = document.getElementById('emptyState');
+            const countLabel = document.getElementById('tableResultCount');
+
+            countLabel.textContent = `Memaparkan ${filteredAssets.length} daripada ${allAssets.length} rekod`;
+
+            if (filteredAssets.length === 0) {
+                tbody.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            tbody.innerHTML = filteredAssets.map((item, idx) => {
+                const badge = getCategoryBadgeHtml(item.kategori);
+                return `
+                    <tr onclick="openDetailModal(${idx})" class="hover:bg-blue-50/60 cursor-pointer transition-colors group">
+                        <td class="py-3.5 px-4 whitespace-nowrap">${badge}</td>
+                        <td class="py-3.5 px-4 font-medium text-slate-900 whitespace-nowrap">${escapeHtml(item.namaPengguna)}</td>
+                        <td class="py-3.5 px-4 text-slate-600 whitespace-nowrap">${escapeHtml(item.lokasi)}</td>
+                        <td class="py-3.5 px-4 text-slate-800 font-medium whitespace-nowrap">${escapeHtml(item.model)}</td>
+                        <td class="py-3.5 px-4 font-mono text-xs text-slate-700 whitespace-nowrap">${escapeHtml(item.noAset)}</td>
+                        <td class="py-3.5 px-4 font-mono text-xs text-slate-600 whitespace-nowrap">${escapeHtml(item.serialNumber)}</td>
+                        <td class="py-3.5 px-4 font-mono text-xs text-blue-700 whitespace-nowrap">${escapeHtml(item.hostnameIp)}</td>
+                        <td class="py-3.5 px-4 text-xs text-slate-600 max-w-xs truncate" title="${escapeHtml(item.spesifikasi)}">${escapeHtml(item.spesifikasi)}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        function getCategoryBadgeHtml(kategori) {
+            if (kategori === 'Komputer') {
+                return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                    <i data-lucide="monitor" class="w-3.5 h-3.5"></i> Komputer
+                </span>`;
+            }
+            if (kategori === 'Laptop') {
+                return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    <i data-lucide="laptop" class="w-3.5 h-3.5"></i> Laptop
+                </span>`;
+            }
+            if (kategori === 'Pencetak') {
+                return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+                    <i data-lucide="printer" class="w-3.5 h-3.5"></i> Pencetak
+                </span>`;
+            }
+            return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200">
+                ${escapeHtml(kategori)}
+            </span>`;
+        }
+
+        // ================= MODAL BUTIRAN PERALATAN =================
+        function openDetailModal(index) {
+            const item = filteredAssets[index];
+            if (!item) return;
+
+            document.getElementById('detailModalTitle').textContent = item.model || '-';
+            document.getElementById('modalUser').textContent = item.namaPengguna || '-';
+            document.getElementById('modalLocation').textContent = item.lokasi || '-';
+            document.getElementById('modalAssetNo').textContent = item.noAset || '-';
+            document.getElementById('modalSerial').textContent = item.serialNumber || '-';
+            document.getElementById('modalHostIp').textContent = item.hostnameIp || '-';
+            document.getElementById('modalSpecs').textContent = item.spesifikasi || '-';
+
+            const badgeEl = document.getElementById('modalCategoryBadge');
+            const iconBox = document.getElementById('modalCategoryIcon');
+            badgeEl.textContent = item.kategori || 'Lain-lain';
+
+            if (item.kategori === 'Komputer') {
+                badgeEl.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800';
+                iconBox.className = 'p-2.5 rounded-xl bg-indigo-50 text-indigo-600';
+                iconBox.innerHTML = '<i data-lucide="monitor" class="w-6 h-6"></i>';
+            } else if (item.kategori === 'Laptop') {
+                badgeEl.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800';
+                iconBox.className = 'p-2.5 rounded-xl bg-emerald-50 text-emerald-600';
+                iconBox.innerHTML = '<i data-lucide="laptop" class="w-6 h-6"></i>';
+            } else {
+                badgeEl.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800';
+                iconBox.className = 'p-2.5 rounded-xl bg-amber-50 text-amber-600';
+                iconBox.innerHTML = '<i data-lucide="printer" class="w-6 h-6"></i>';
+            }
+
+            const filterUserBtn = document.getElementById('modalFilterUserBtn');
+            filterUserBtn.onclick = () => {
+                document.getElementById('searchInput').value = item.namaPengguna || '';
+                document.getElementById('categoryFilter').value = 'Semua';
+                document.getElementById('locationFilter').value = 'Semua';
+                applyFilters();
+                closeDetailModal();
+            };
+
+            document.getElementById('detailModal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeDetailModal() {
+            document.getElementById('detailModal').classList.add('hidden');
+        }
+
+        function copyField(elementId, label) {
+            const text = document.getElementById(elementId).textContent;
+            if (!text || text === '-') return;
+
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast(`${label} berjaya disalin!`, 'success');
+            } catch (err) {
+                showToast(`Gagal menyalin ${label}.`, 'error');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        // ================= PENGESAHAN KATA LALUAN PENTADBIR =================
+        function requestSourceAccess() {
+            if (isAdminUnlocked) {
+                openSourceModal();
+            } else {
+                openPasswordModal();
+            }
+        }
+
+        function openPasswordModal() {
+            const input = document.getElementById('adminPasswordInput');
+            input.value = '';
+            input.type = 'password';
+            document.getElementById('passwordEyeIcon').setAttribute('data-lucide', 'eye');
+            hidePasswordError();
+            document.getElementById('passwordModal').classList.remove('hidden');
+            lucide.createIcons();
+            setTimeout(() => input.focus(), 50);
+        }
+
+        function closePasswordModal() {
+            document.getElementById('passwordModal').classList.add('hidden');
+        }
+
+        function togglePasswordVisibility() {
+            const input = document.getElementById('adminPasswordInput');
+            const icon = document.getElementById('passwordEyeIcon');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.setAttribute('data-lucide', 'eye-off');
+            } else {
+                input.type = 'password';
+                icon.setAttribute('data-lucide', 'eye');
+            }
+            lucide.createIcons();
+        }
+
+        function hidePasswordError() {
+            document.getElementById('passwordErrorMsg').classList.add('hidden');
+            document.getElementById('adminPasswordInput').classList.remove('border-red-500', 'focus:ring-red-500', 'focus:border-red-500');
+        }
+
+        function verifyPassword(event) {
+            event.preventDefault();
+            const input = document.getElementById('adminPasswordInput');
+            const enteredPassword = input.value;
+
+            if (enteredPassword === ADMIN_PASSWORD) {
+                isAdminUnlocked = true;
+                updateAdminLockUI();
+                closePasswordModal();
+                openSourceModal();
+                showToast('Akses pentadbir berjaya dibuka.', 'success');
+            } else {
+                const errEl = document.getElementById('passwordErrorMsg');
+                errEl.classList.remove('hidden');
+                input.classList.add('border-red-500', 'focus:ring-red-500', 'focus:border-red-500');
+                input.select();
+                lucide.createIcons();
+            }
+        }
+
+        function lockAdminSession() {
+            isAdminUnlocked = false;
+            updateAdminLockUI();
+            closeSourceModal();
+            showToast('Akses Sumber Data telah dikunci semula.', 'success');
+        }
+
+        function updateAdminLockUI() {
+            const sourceBtnIcon = document.getElementById('sourceBtnIcon');
+            const lockHeaderBtn = document.getElementById('lockSessionHeaderBtn');
+
+            if (isAdminUnlocked) {
+                sourceBtnIcon.setAttribute('data-lucide', 'database');
+                lockHeaderBtn.classList.remove('hidden');
+            } else {
+                sourceBtnIcon.setAttribute('data-lucide', 'lock');
+                lockHeaderBtn.classList.add('hidden');
+            }
+            lucide.createIcons();
+        }
+
+        // ================= MODAL SUMBER DATA / SPREADSHEET =================
+        function openSourceModal() {
+            document.getElementById('sourceModal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeSourceModal() {
+            document.getElementById('sourceModal').classList.add('hidden');
+        }
+
+        function switchSourceTab(tab) {
+            const btnG = document.getElementById('tabBtnGsheets');
+            const btnU = document.getElementById('tabBtnUpload');
+            const contentG = document.getElementById('tabContentGsheets');
+            const contentU = document.getElementById('tabContentUpload');
+
+            if (tab === 'gsheets') {
+                btnG.className = 'flex-1 py-2 px-3 text-sm font-medium rounded-lg bg-white text-blue-600 shadow-sm transition-all';
+                btnU.className = 'flex-1 py-2 px-3 text-sm font-medium rounded-lg text-slate-600 hover:text-slate-900 transition-all';
+                contentG.classList.remove('hidden');
+                contentU.classList.add('hidden');
+            } else {
+                btnU.className = 'flex-1 py-2 px-3 text-sm font-medium rounded-lg bg-white text-blue-600 shadow-sm transition-all';
+                btnG.className = 'flex-1 py-2 px-3 text-sm font-medium rounded-lg text-slate-600 hover:text-slate-900 transition-all';
+                contentU.classList.remove('hidden');
+                contentG.classList.add('hidden');
+            }
+        }
+
+        // Muat data dari Google Sheets CSV URL
+        function loadFromGoogleSheets() {
+            const url = document.getElementById('gsheetUrlInput').value.trim();
+            if (!url) {
+                showToast('Sila masukkan pautan CSV Google Sheets terlebih dahulu.', 'error');
+                return;
+            }
+            fetchGoogleSheetCsv(url, false);
+        }
+
+        async function fetchGoogleSheetCsv(url, isAutoLoad = false) {
+            const btn = document.getElementById('loadGsheetBtn');
+            const originalHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> <span>Memuatkan data...</span>`;
+            lucide.createIcons();
+
+            try {
+                const response = await fetch(url);
+                if (!response.ok) throw new Error('Gagal mencapai pautan CSV. Pastikan helaian telah diterbitkan ke web.');
+                const csvText = await response.text();
+                
+                // Guna SheetJS untuk menghurai CSV dengan tepat (menyokong koma dalam petikan)
+                const workbook = XLSX.read(csvText, { type: 'string' });
+                const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                const rawRows = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
+
+                const parsedData = mapSpreadsheetRows(rawRows);
+                if (parsedData.length === 0) {
+                    throw new Error('Tiada rekod sah ditemui dalam fail CSV tersebut.');
+                }
+
+                localStorage.setItem(STORAGE_KEY_URL, url);
+                try {
+                    localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(parsedData));
+                    localStorage.setItem(STORAGE_KEY_SOURCE, 'Google Sheets (Langsung)');
+                } catch (storageErr) {
+                    console.warn('Tidak dapat menyimpan cache ke localStorage:', storageErr);
+                }
+                loadDataset(parsedData, 'Google Sheets (Langsung)', 'blue');
+                if (!isAutoLoad) {
+                    closeSourceModal();
+                    showToast(`Berjaya memuatkan ${parsedData.length} rekod dari Google Sheets!`, 'success');
+                }
+            } catch (error) {
+                console.error(error);
+                if (isAutoLoad) {
+                    loadDataset(SAMPLE_DATA, 'Data Contoh Terbina', 'emerald');
+                    showToast('Gagal memuatkan Google Sheets tersimpan. Memaparkan data contoh.', 'error');
+                } else {
+                    showToast(error.message || 'Ralat semasa memuatkan Google Sheets.', 'error');
+                }
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalHtml;
+                lucide.createIcons();
+            }
+        }
+
+        // Muat naik fail Excel / CSV dari komputer
+        function setupDragAndDrop() {
+            const dropZone = document.getElementById('dropZone');
+            ['dragenter', 'dragover'].forEach(evt => {
+                dropZone.addEventListener(evt, e => {
+                    e.preventDefault();
+                    dropZone.classList.add('border-blue-500', 'bg-blue-50');
+                });
+            });
+            ['dragleave', 'drop'].forEach(evt => {
+                dropZone.addEventListener(evt, e => {
+                    e.preventDefault();
+                    dropZone.classList.remove('border-blue-500', 'bg-blue-50');
+                });
+            });
+            dropZone.addEventListener('drop', e => {
+                const files = e.dataTransfer.files;
+                if (files.length > 0) processUploadedFile(files[0]);
+            });
+        }
+
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (file) processUploadedFile(file);
+            event.target.value = ''; // Reset input
+        }
+
+        function processUploadedFile(file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                    const rawRows = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
+                    const parsedData = mapSpreadsheetRows(rawRows);
+
+                    if (parsedData.length === 0) {
+                        showToast('Tiada rekod sah ditemui dalam fail yang dimuat naik.', 'error');
+                        return;
+                    }
+
+                    const sourceLabel = `Fail: ${file.name}`;
+                    localStorage.removeItem(STORAGE_KEY_URL);
+                    try {
+                        localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(parsedData));
+                        localStorage.setItem(STORAGE_KEY_SOURCE, sourceLabel);
+                    } catch (storageErr) {
+                        console.warn('Tidak dapat menyimpan data fail ke localStorage:', storageErr);
+                    }
+
+                    loadDataset(parsedData, sourceLabel, 'amber');
+                    closeSourceModal();
+                    showToast(`Berjaya mengimport ${parsedData.length} rekod daripada ${file.name}!`, 'success');
+                } catch (err) {
+                    console.error(err);
+                    showToast('Gagal membaca fail. Pastikan format adalah .xlsx, .xls, atau .csv.', 'error');
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        /**
+         * PEMETAAN PINTAR LAJUR SPREADSHEET (SMART COLUMN MAPPING)
+         * Memadankan nama lajur secara automatik tanpa mengira huruf besar/kecil.
+         * Jika lajur "Kategori" tiada, sistem akan mengesan kategori secara automatik
+         * berdasarkan kata kunci pada Model atau Spesifikasi.
+         */
+        function mapSpreadsheetRows(rows) {
+            const findVal = (row, possibleKeys) => {
+                const rowKeys = Object.keys(row);
+                for (const pKey of possibleKeys) {
+                    const found = rowKeys.find(k => k.trim().toLowerCase() === pKey.toLowerCase());
+                    if (found && String(row[found]).trim() !== '') {
+                        return String(row[found]).trim();
+                    }
+                }
+                // Padanan separa jika tiada padanan tepat
+                for (const pKey of possibleKeys) {
+                    const found = rowKeys.find(k => k.trim().toLowerCase().includes(pKey.toLowerCase()));
+                    if (found && String(row[found]).trim() !== '') {
+                        return String(row[found]).trim();
+                    }
+                }
+                return '';
+            };
+
+            return rows.map(row => {
+                let kategori = findVal(row, ['kategori', 'jenis', 'category', 'type', 'jenis peralatan']);
+                const namaPengguna = findVal(row, ['nama pengguna', 'pengguna', 'nama', 'user', 'pemilik', 'seliaan']);
+                const lokasi = findVal(row, ['lokasi', 'bahagian', 'unit', 'location', 'tempat']);
+                const model = findVal(row, ['model', 'jenama', 'brand', 'peralatan']);
+                const noAset = findVal(row, ['no aset', 'no. aset', 'nombor aset', 'asset no', 'no siri aset']);
+                const serialNumber = findVal(row, ['serial number', 'no siri', 'no. siri', 'serial', 'sn', 's/n']);
+                
+                // Gabung Hostname dan IP jika dipisahkan dalam spreadsheet
+                let hostnameIp = findVal(row, ['hostname/ip address', 'hostname / ip address', 'hostname/ip', 'ip/hostname']);
+                if (!hostnameIp) {
+                    const host = findVal(row, ['hostname', 'host name', 'nama komputer']);
+                    const ip = findVal(row, ['ip address', 'ip', 'alamat ip']);
+                    hostnameIp = [host, ip].filter(Boolean).join(' / ');
+                }
+
+                const spesifikasi = findVal(row, ['spesifikasi peralatan', 'spesifikasi', 'specs', 'specification', 'butiran']);
+
+                // Normalisasi atau teka kategori secara automatik
+                kategori = normalizeCategory(kategori, model, spesifikasi);
+
+                return {
+                    kategori,
+                    namaPengguna,
+                    lokasi,
+                    model,
+                    noAset,
+                    serialNumber,
+                    hostnameIp,
+                    spesifikasi
+                };
+            }).filter(item => item.namaPengguna || item.model || item.noAset);
+        }
+
+        function normalizeCategory(rawCat, model, specs) {
+            const combined = `${rawCat} ${model} ${specs}`.toLowerCase();
+            const catLower = (rawCat || '').toLowerCase();
+
+            if (catLower.includes('laptop') || catLower.includes('riba') || catLower.includes('notebook')) return 'Laptop';
+            if (catLower.includes('pencetak') || catLower.includes('printer') || catLower.includes('cetak')) return 'Pencetak';
+            if (catLower.includes('komputer') || catLower.includes('desktop') || catLower.includes('pc')) return 'Komputer';
+
+            // Jika lajur kategori kosong, teka daripada model & spesifikasi
+            if (/(laptop|notebook|thinkpad|latitude|elitebook|probook|xps|macbook|zenbook|vivobook)/i.test(combined)) {
+                return 'Laptop';
+            }
+            if (/(printer|pencetak|laserjet|ecotank|imageclass|deskjet|officejet|brother hl|epson l|canon mf|mfp)/i.test(combined)) {
+                return 'Pencetak';
+            }
+            return 'Komputer';
+        }
+
+        // Muat turun Templat CSV
+        function downloadCsvTemplate() {
+            const headers = [
+                "Kategori",
+                "Nama Pengguna",
+                "Lokasi",
+                "Model",
+                "No Aset",
+                "Serial Number",
+                "Hostname/IP Address",
+                "Spesifikasi Peralatan"
+            ];
+            const sampleRow = [
+                "Laptop",
+                "Ahmad bin Ismail",
+                "Bahagian ICT, Aras 3",
+                "Dell Latitude 5430",
+                "KKM/ICT/2024/L001",
+                "DL5430-892341A",
+                "ICT-AHMAD-LT / 10.22.14.101",
+                "Intel Core i7, 16GB RAM, 512GB SSD, Windows 11 Pro"
+            ];
+
+            const csvContent = [
+                headers.join(','),
+                sampleRow.map(v => `"${v}"`).join(',')
+            ].join('\n');
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'templat_aset_ict.csv';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('Templat CSV berjaya dimuat turun.', 'success');
+        }
+
+        // Reset ke Data Contoh
+        function resetToSampleData() {
+            localStorage.removeItem(STORAGE_KEY_URL);
+            localStorage.removeItem(STORAGE_KEY_DATA);
+            localStorage.removeItem(STORAGE_KEY_SOURCE);
+            document.getElementById('gsheetUrlInput').value = '';
+            loadDataset(SAMPLE_DATA, 'Data Contoh Terbina', 'emerald');
+            closeSourceModal();
+            showToast('Data telah ditetapkan semula kepada data contoh.', 'success');
+        }
+
+        // ================= UTILITI =================
+        function escapeHtml(text) {
+            if (text === null || text === undefined) return '';
+            return String(text)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            
+            const bgClass = type === 'error' ? 'bg-red-600' : 'bg-slate-900';
+            const iconName = type === 'error' ? 'alert-circle' : 'check-circle-2';
+
+            toast.className = `${bgClass} text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 text-sm font-medium transform transition-all duration-300 translate-y-2 opacity-0 pointer-events-auto max-w-sm`;
+            toast.innerHTML = `<i data-lucide="${iconName}" class="w-4 h-4 shrink-0"></i><span>${escapeHtml(message)}</span>`;
+
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        // Tutup modal apabila menekan kekunci ESC
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') {
+                closeDetailModal();
+                closeSourceModal();
+                closePasswordModal();
+            }
+        });
+    </script>
+</body>
+</html>
