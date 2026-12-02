@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Portal Unit Teknologi Maklumat dan Komunikasi, Pejabat Kesihatan Bahagian Mukah. Akses borang aduan kerosakan ICT, permohonan peralatan ICT, permohonan e-mel MOH, direktori staf dan maklumat perhubungan.">
-    <title>Portal Unit ICT • PKB Mukah</title>
+    <meta name="description" content="Portal rasmi Unit Teknologi Maklumat dan Komunikasi, Pejabat Kesihatan Bahagian Mukah. Akses borang aduan kerosakan ICT, permohonan peralatan ICT, permohonan e-mel MOH, direktori staf dan maklumat perhubungan.">
+    <title>Unit ICT • Pejabat Kesihatan Bahagian Mukah</title>
 
     <!-- Fon Google: Inter untuk tipografi rasmi yang jelas dan moden -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -65,6 +65,16 @@
         .toast-enter {
             animation: slideUpFade 0.25s ease-out forwards;
         }
+
+        /* Animasi gegaran halus apabila kata laluan salah */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+        .animate-shake {
+            animation: shake 0.35s cubic-bezier(.36,.07,.19,.97) both;
+        }
     </style>
 </head>
 <body class="text-slate-800 antialiased flex flex-col min-h-screen selection:bg-korporat-aksen/20 selection:text-korporat">
@@ -95,7 +105,7 @@
                 <!-- Pautan Navigasi Desktop -->
                 <nav class="hidden md:flex items-center space-x-1 lg:space-x-2" aria-label="Navigasi Utama">
                     <a href="#utama" class="px-3.5 py-2 rounded-lg text-sm font-medium text-slate-200 hover:text-white hover:bg-white/10 transition-colors">Utama</a>
-                    <a href="#perkhidmatan" class="px-3.5 py-2 rounded-lg text-sm font-medium text-slate-200 hover:text-white hover:bg-white/10 transition-colors">Perkhidmatan & Borang</a>
+                    <a href="#perkhidmatan" class="px-3.5 py-2 rounded-lg text-sm font-medium text-slate-200 hover:text-white hover:bg-white/10 transition-colors">Perkhidmatan & Sistem</a>
                     <a href="#direktori" class="px-3.5 py-2 rounded-lg text-sm font-medium text-slate-200 hover:text-white hover:bg-white/10 transition-colors">Direktori Staf</a>
                     <a href="#hubungi" class="ml-2 px-4 py-2 rounded-lg text-sm font-semibold bg-korporat-aksen hover:bg-sky-500 text-white shadow-sm transition-colors">Hubungi Kami</a>
                 </nav>
@@ -118,7 +128,7 @@
         <div id="mobileMenu" class="hidden md:hidden bg-korporat-dark border-t border-white/10">
             <div class="px-4 pt-2 pb-4 space-y-1">
                 <a href="#utama" class="mobile-nav-link block px-3.5 py-2.5 rounded-xl text-base font-medium text-slate-200 hover:text-white hover:bg-white/10 transition">Utama</a>
-                <a href="#perkhidmatan" class="mobile-nav-link block px-3.5 py-2.5 rounded-xl text-base font-medium text-slate-200 hover:text-white hover:bg-white/10 transition">Perkhidmatan & Borang</a>
+                <a href="#perkhidmatan" class="mobile-nav-link block px-3.5 py-2.5 rounded-xl text-base font-medium text-slate-200 hover:text-white hover:bg-white/10 transition">Perkhidmatan & Sistem</a>
                 <a href="#direktori" class="mobile-nav-link block px-3.5 py-2.5 rounded-xl text-base font-medium text-slate-200 hover:text-white hover:bg-white/10 transition">Direktori Staf</a>
                 <a href="#hubungi" class="mobile-nav-link block px-3.5 py-2.5 rounded-xl text-base font-semibold text-sky-300 hover:text-white hover:bg-white/10 transition">Hubungi Kami</a>
             </div>
@@ -138,23 +148,23 @@
                         <svg class="w-4 h-4 text-sky-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
                         </svg>
-                        <span>Portal Perkhidmatan ICT • Pejabat Kesihatan Bahagian Mukah</span>
+                        <span>Portal Rasmi Perkhidmatan ICT • Kementerian Kesihatan Malaysia</span>
                     </div>
 
                     <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight text-white">
                         Unit Teknologi Maklumat dan Komunikasi
                     </h1>
                     <p class="mt-3 text-lg sm:text-xl lg:text-2xl font-semibold text-sky-300">
-                        Pejabat Kesihatan Bahagian Mukah
+                        Pejabat Kesihatan Bahagian Mukah, Kementerian Kesihatan Malaysia
                     </p>
                     <p class="mt-5 text-slate-200 text-sm sm:text-base leading-relaxed max-w-2xl">
-                        Hab perkhidmatan ICT dalam talian bagi memudahkan warga kerja Pejabat Kesihatan Bahagian Mukah mengakses borang aduan kerosakan, permohonan peralatan ICT, serta urusan e-mel rasmi MOH secara pantas dan teratur.
+                        Portal sehenti rasmi bagi memudahkan warga kerja Pejabat Kesihatan Bahagian Mukah membuat aduan kerosakan, permohonan peralatan ICT, permohonan e-mel rasmi MOH, serta akses sistem paparan aset ICT secara pantas dan teratur.
                     </p>
 
                     <!-- Butang Panggilan Tindakan (CTA) Pantas -->
                     <div class="mt-8 flex flex-wrap items-center gap-3.5">
                         <a href="#perkhidmatan" class="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl bg-korporat-aksen hover:bg-sky-500 text-white text-sm sm:text-base font-semibold shadow-lg shadow-sky-900/30 transition-all hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-sky-300">
-                            <span>Akses Borang & Perkhidmatan</span>
+                            <span>Akses Perkhidmatan & Sistem</span>
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 13.5L12 21m0 0l-7.5-7.5M12 21V3" />
                             </svg>
@@ -168,21 +178,21 @@
         </section>
 
         <!-- =================================================================== -->
-        <!-- BAHAGIAN 2: PERKHIDMATAN & BORANG DALAM TALIAN                      -->
+        <!-- BAHAGIAN 2: PERKHIDMATAN & SISTEM UTAMA (GRID 2x2)                  -->
         <!-- =================================================================== -->
         <section id="perkhidmatan" class="py-16 md:py-20">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <!-- Tajuk Seksyen -->
                 <div class="text-center max-w-2xl mx-auto mb-12">
-                    <span class="inline-block px-3.5 py-1 rounded-full bg-korporat-cerah text-korporat text-xs font-bold uppercase tracking-wider mb-3">e-Perkhidmatan ICT</span>
-                    <h2 class="text-2xl sm:text-3xl font-extrabold text-korporat">Perkhidmatan & Borang Dalam Talian</h2>
+                    <span class="inline-block px-3.5 py-1 rounded-full bg-korporat-cerah text-korporat text-xs font-bold uppercase tracking-wider mb-3">e-Perkhidmatan & Sistem ICT</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-korporat">Perkhidmatan & Sistem Utama</h2>
                     <p class="mt-3 text-sm sm:text-base text-slate-600">
-                        Sila pilih perkhidmatan yang diperlukan di bawah. Pautan borang akan dibuka pada tab baharu untuk kemudahan anda.
+                        Sila pilih perkhidmatan atau sistem yang diperlukan di bawah. Pautan akan dibuka pada tab baharu untuk kemudahan anda.
                     </p>
                 </div>
 
-                <!-- Grid 3 Kad Borang Interaktif -->
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
+                <!-- Grid 2x2 Kad Interaktif (1 lajur di telefon pintar, 2 lajur di tablet/desktop) -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
 
                     <!-- KAD 1: Laporkan Kerosakan Peralatan ICT -->
                     <article class="group bg-white rounded-2xl p-6 sm:p-7 border border-slate-200/90 shadow-sm hover:shadow-xl hover:border-korporat-aksen/40 transition-all duration-300 flex flex-col justify-between relative overflow-hidden">
@@ -202,7 +212,7 @@
                                 Laporkan Kerosakan Peralatan ICT
                             </h3>
                             <p class="mt-2.5 text-sm text-slate-600 leading-relaxed">
-                                Aduan kerosakan komputer, pencetak, rangkaian, atau perkakasan ICT pejabat.
+                                Laporkan sebarang kerosakan perkakasan, perisian, pencetak, atau rangkaian ICT pejabat untuk tindakan segera.
                             </p>
                         </div>
 
@@ -240,7 +250,7 @@
                                 Permohonan Peralatan ICT
                             </h3>
                             <p class="mt-2.5 text-sm text-slate-600 leading-relaxed">
-                                Mohon keperluan peralatan ICT seperti komputer, komputer riba, pencetak dan aksesori berkaitan.
+                                Permohonan peralatan ICT baharu atau pinjaman peralatan bagi kegunaan rasmi unit dan bahagian.
                             </p>
                         </div>
 
@@ -278,7 +288,7 @@
                                 Permohonan E-mel MOH
                             </h3>
                             <p class="mt-2.5 text-sm text-slate-600 leading-relaxed">
-                                Muat turun borang permohonan akaun e-mel rasmi Kementerian Kesihatan Malaysia (<span class="font-medium text-slate-700">@moh.gov.my</span>).
+                                Muat turun dan lengkapkan borang permohonan akaun e-mel rasmi Kementerian Kesihatan Malaysia (<span class="font-medium text-slate-700">@moh.gov.my</span>).
                             </p>
                         </div>
 
@@ -295,6 +305,47 @@
                                 </svg>
                                 <span>Salin Pautan</span>
                             </button>
+                        </div>
+                    </article>
+
+                    <!-- KAD 4 (BERKATA LALUAN): Sistem Paparan Aset ICT -->
+                    <article class="group bg-white rounded-2xl p-6 sm:p-7 border border-slate-200/90 shadow-sm hover:shadow-xl hover:border-amber-400/60 transition-all duration-300 flex flex-col justify-between relative overflow-hidden">
+                        <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-amber-500 to-korporat"></div>
+                        <div>
+                            <div class="flex items-center justify-between gap-2 flex-wrap">
+                                <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 border border-amber-100 flex items-center justify-center group-hover:scale-105 transition-transform">
+                                    <!-- Ikon SVG Inline: Pangkalan Data / Inventori Aset -->
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 6.375c0 2.278-3.694 4.125-8.25 4.125S3.75 8.653 3.75 6.375m16.5 0c0-2.278-3.694-4.125-8.25-4.125S3.75 4.097 3.75 6.375m16.5 0v11.25c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125V6.375m16.5 0v3.75m-16.5-3.75v3.75m16.5 0v3.75C20.25 16.153 16.556 18 12 18s-8.25-1.847-8.25-4.125v-3.75m16.5 0c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125" />
+                                    </svg>
+                                </div>
+                                <!-- Lencana Akses Terhad -->
+                                <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200/80">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+                                    </svg>
+                                    <span>Akses Terhad / Kata Laluan</span>
+                                </span>
+                            </div>
+
+                            <h3 class="mt-5 text-lg font-bold text-korporat group-hover:text-korporat-biru transition-colors">
+                                Sistem Paparan Aset ICT
+                            </h3>
+                            <p class="mt-2.5 text-sm text-slate-600 leading-relaxed">
+                                Paparan dan semakan rekod inventori serta aset ICT pejabat bagi kegunaan dalaman staf yang dibenarkan.
+                            </p>
+                        </div>
+
+                        <div class="mt-7 pt-5 border-t border-slate-100">
+                            <button type="button" onclick="openAssetModal()" class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-korporat hover:bg-korporat-biru text-white text-sm font-semibold shadow-sm transition focus:outline-none focus:ring-2 focus:ring-korporat-aksen focus:ring-offset-2">
+                                <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+                                </svg>
+                                <span>Akses Sistem Aset ICT</span>
+                            </button>
+                            <p class="mt-2.5 text-center text-[11px] text-slate-500">
+                                Pengesahan kata laluan diperlukan untuk membuka sistem.
+                            </p>
                         </div>
                     </article>
 
@@ -329,7 +380,7 @@
                                 Ketua Unit
                             </span>
                             <h3 class="mt-3.5 text-lg font-bold text-slate-900">Mohammad Azri bin Ahmad Najib</h3>
-                            <p class="mt-1 text-xs sm:text-sm text-slate-500">Penolong Pegawai Teknologi Maklumat FA6</p>
+                            <p class="mt-1 text-xs sm:text-sm text-slate-500">Unit Teknologi Maklumat dan Komunikasi</p>
                         </div>
                     </div>
 
@@ -343,7 +394,7 @@
                                 Juruteknik Komputer
                             </span>
                             <h3 class="mt-3.5 text-lg font-bold text-slate-900">Zainal bin Rapa-ee</h3>
-                            <p class="mt-1 text-xs sm:text-sm text-slate-500">Juruteknik Komputer FT2</p>
+                            <p class="mt-1 text-xs sm:text-sm text-slate-500">Unit Teknologi Maklumat dan Komunikasi</p>
                         </div>
                     </div>
 
@@ -357,7 +408,7 @@
                                 MyStep
                             </span>
                             <h3 class="mt-3.5 text-lg font-bold text-slate-900">Andee Zestman bin Francis</h3>
-                            <p class="mt-1 text-xs sm:text-sm text-slate-500">Penolong Pegawai Teknologi Maklumat FA5</p>
+                            <p class="mt-1 text-xs sm:text-sm text-slate-500">Unit Teknologi Maklumat dan Komunikasi</p>
                         </div>
                     </div>
 
@@ -479,15 +530,21 @@
 
                             <div class="space-y-3.5 text-sm">
                                 <div class="p-4 rounded-xl bg-white/10 border border-white/10">
-                                    <div class="flex items-center justify-between font-semibold text-sky-200 mb-1">
-                                        <span>Isnin – Jumaat</span>
+                                    <div class="flex items-center justify-between font-semibold text-sky-200 mb-1.5">
+                                        <span>Isnin – Khamis</span>
                                         <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200">Beroperasi</span>
                                     </div>
-                                    <p class="text-white font-semibold">8:00 pagi – 5:00 petang</p>
-                                    <p class="mt-1 text-xs text-slate-300">
-                                        Rehat: 1:00 ptg – 2:00 ptg (Isnin–Khamis)<br>
-                                        Rehat Jumaat: 11:45 pg – 2:15 ptg
-                                    </p>
+                                    <p class="text-white font-semibold">8:00 pagi – 1:00 petang</p>
+                                    <p class="text-white font-semibold">2:00 petang – 5:00 petang</p>
+                                </div>
+
+                                <div class="p-4 rounded-xl bg-white/10 border border-white/10">
+                                    <div class="flex items-center justify-between font-semibold text-sky-200 mb-1.5">
+                                        <span>Jumaat</span>
+                                        <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200">Beroperasi</span>
+                                    </div>
+                                    <p class="text-white font-semibold">8:00 pagi – 11:45 pagi</p>
+                                    <p class="text-white font-semibold">2:15 petang – 5:00 petang</p>
                                 </div>
 
                                 <div class="p-4 rounded-xl bg-white/5 border border-white/10 flex items-center justify-between">
@@ -512,21 +569,113 @@
     </main>
 
     <!-- =================================================================== -->
-    <!-- PENGAKI (FOOTER) KORPORAT                                           -->
+    <!-- BAHAGIAN 5: FOOTER KORPORAT RINGKAS                                 -->
     <!-- =================================================================== -->
-    <footer class="bg-korporat-dark text-slate-300 border-t border-white/10">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-            <div class="flex flex-col md:flex-row items-center justify-between gap-4 text-center md:text-left">
-                <div class="flex items-center gap-2.5">
-                    <span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>
-                    <span class="text-sm font-semibold text-white">Unit ICT • Pejabat Kesihatan Bahagian Mukah</span>
+    <footer class="bg-gradient-to-b from-[#092547] to-[#0f3d73] text-slate-200 border-t-4 border-[#0284c7]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-slate-300">
+                <div class="text-center md:text-left space-y-1">
+                    <p class="text-slate-200 font-medium">
+                        &copy; <span id="currentYear">2026</span> Unit Teknologi Maklumat dan Komunikasi, Pejabat Kesihatan Bahagian Mukah. Hak Cipta Terpelihara.
+                    </p>
+                    <p class="text-slate-400">
+                        Portal Rasmi Dalaman ICT • Pejabat Kesihatan Bahagian Mukah
+                    </p>
                 </div>
-                <p class="text-xs sm:text-sm text-slate-400">
-                    © 2026 Unit Teknologi Maklumat dan Komunikasi, Pejabat Kesihatan Bahagian Mukah
-                </p>
+
+                <!-- Butang Kembali ke Atas -->
+                <button type="button" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/10 hover:bg-korporat-aksen text-white font-semibold border border-white/15 transition-colors focus:outline-none focus:ring-2 focus:ring-sky-300 shrink-0" aria-label="Kembali ke bahagian atas halaman">
+                    <span>Kembali ke Atas</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 15.75l7.5-7.5 7.5 7.5" />
+                    </svg>
+                </button>
             </div>
         </div>
     </footer>
+
+    <!-- =================================================================== -->
+    <!-- MODAL PENGESAHAN KATA LALUAN: SISTEM PAPARAN ASET ICT               -->
+    <!-- =================================================================== -->
+    <div id="assetPasswordModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="assetModalTitle">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden transform transition-all">
+            <!-- Kepala Modal -->
+            <div class="bg-korporat px-6 py-4 flex items-center justify-between text-white">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center text-amber-300 shrink-0">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+                        </svg>
+                    </div>
+                    <h3 id="assetModalTitle" class="text-sm sm:text-base font-bold leading-snug">
+                        Pengesahan Akses - Sistem Paparan Aset ICT
+                    </h3>
+                </div>
+                <button type="button" onclick="closeAssetModal()" class="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition" aria-label="Tutup tetingkap">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Badan Modal (Borang Kata Laluan) -->
+            <form id="assetPasswordForm" class="p-6" novalidate>
+                <p class="text-sm text-slate-600 mb-4">
+                    Sila masukkan kata laluan rasmi untuk mengakses Sistem Paparan Aset ICT.
+                </p>
+
+                <div class="space-y-1.5">
+                    <label for="assetPasswordInput" class="block text-xs font-semibold text-slate-700 uppercase tracking-wide">
+                        Kata Laluan
+                    </label>
+                    <div id="assetInputWrapper" class="relative">
+                        <input
+                            type="password"
+                            id="assetPasswordInput"
+                            name="password"
+                            autocomplete="off"
+                            placeholder="Masukkan kata laluan..."
+                            class="w-full pl-4 pr-11 py-3 rounded-xl border border-slate-300 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-korporat-aksen focus:border-korporat-aksen transition"
+                            required
+                        >
+                        <!-- Butang Tunjuk / Sembunyi Kata Laluan -->
+                        <button type="button" id="togglePasswordBtn" onclick="toggleAssetPasswordVisibility()" class="absolute inset-y-0 right-0 px-3.5 flex items-center text-slate-400 hover:text-korporat transition focus:outline-none" aria-label="Tunjuk atau sembunyi kata laluan">
+                            <!-- Ikon Mata Terbuka -->
+                            <svg id="eyeIconShow" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                            </svg>
+                            <!-- Ikon Mata Tertutup -->
+                            <svg id="eyeIconHide" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88" />
+                            </svg>
+                        </button>
+                    </div>
+
+                    <!-- Mesej Ralat -->
+                    <p id="assetPasswordError" class="hidden text-xs font-medium text-rose-600 pt-1 flex items-center gap-1.5" role="alert">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+                        </svg>
+                        <span>Kata laluan tidak sah. Sila cuba lagi.</span>
+                    </p>
+                </div>
+
+                <!-- Butang Tindakan Modal -->
+                <div class="mt-6 flex items-center justify-end gap-3">
+                    <button type="button" onclick="closeAssetModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">
+                        Batal
+                    </button>
+                    <button type="submit" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-korporat hover:bg-korporat-biru text-white text-sm font-semibold shadow-sm transition">
+                        <span>Sahkan & Akses</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                        </svg>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
 
     <!-- =================================================================== -->
     <!-- KONTENA NOTIFIKASI TOAST (RINGKAS & MODEN)                          -->
@@ -534,13 +683,22 @@
     <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none" aria-live="polite"></div>
 
     <!-- =================================================================== -->
-    <!-- SKRIP JAVASCRIPT (MENU MUDAH ALIH & SALIN PAUTAN/E-MEL)             -->
+    <!-- SKRIP JAVASCRIPT (MENU, MODAL KATA LALUAN & SALIN PAUTAN/E-MEL)     -->
     <!-- =================================================================== -->
     <script>
+        const ASSET_SYSTEM_URL = 'https://pkbmukahict.github.io/sistem_aset_ict.html';
+        const ASSET_ACCESS_CODE = 'pkbmukahict';
+
         /**
-         * Inisialisasi menu navigasi mudah alih apabila DOM sedia
+         * Inisialisasi menu navigasi mudah alih & modal kata laluan apabila DOM sedia
          */
         document.addEventListener('DOMContentLoaded', () => {
+            // Tetapkan tahun hak cipta semasa secara dinamik pada footer
+            const yearEl = document.getElementById('currentYear');
+            if (yearEl) {
+                yearEl.textContent = new Date().getFullYear();
+            }
+
             const menuBtn = document.getElementById('mobileMenuBtn');
             const mobileMenu = document.getElementById('mobileMenu');
             const iconOpen = document.getElementById('iconMenuOpen');
@@ -565,37 +723,158 @@
                     });
                 });
             }
+
+            // Pengendalian borang kata laluan Sistem Paparan Aset ICT
+            const assetForm = document.getElementById('assetPasswordForm');
+            const assetModal = document.getElementById('assetPasswordModal');
+            const passwordInput = document.getElementById('assetPasswordInput');
+            const errorMsg = document.getElementById('assetPasswordError');
+
+            if (assetForm) {
+                assetForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    verifyAssetPassword();
+                });
+            }
+
+            // Sembunyikan mesej ralat apabila pengguna mula menaip semula
+            if (passwordInput && errorMsg) {
+                passwordInput.addEventListener('input', () => {
+                    errorMsg.classList.add('hidden');
+                    passwordInput.classList.remove('border-rose-500', 'focus:ring-rose-500', 'focus:border-rose-500');
+                });
+            }
+
+            // Tutup modal apabila klik di luar kotak modal (backdrop)
+            if (assetModal) {
+                assetModal.addEventListener('click', (e) => {
+                    if (e.target === assetModal) {
+                        closeAssetModal();
+                    }
+                });
+            }
+
+            // Tutup modal dengan kekunci Escape
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && assetModal && !assetModal.classList.contains('hidden')) {
+                    closeAssetModal();
+                }
+            });
         });
 
         /**
-         * Menyalin teks ke papan keratan menggunakan execCommand supaya serasi
-         * dengan semua pelayar termasuk persekitaran iFrame dan GitHub Pages.
+         * Membuka tetingkap modal pengesahan kata laluan Sistem Paparan Aset ICT
+         */
+        function openAssetModal() {
+            const modal = document.getElementById('assetPasswordModal');
+            const input = document.getElementById('assetPasswordInput');
+            const errorMsg = document.getElementById('assetPasswordError');
+            const eyeShow = document.getElementById('eyeIconShow');
+            const eyeHide = document.getElementById('eyeIconHide');
+
+            if (!modal || !input) return;
+
+            // Tetapkan semula keadaan medan kata laluan
+            input.value = '';
+            input.type = 'password';
+            input.classList.remove('border-rose-500', 'focus:ring-rose-500', 'focus:border-rose-500');
+            if (errorMsg) errorMsg.classList.add('hidden');
+            if (eyeShow) eyeShow.classList.remove('hidden');
+            if (eyeHide) eyeHide.classList.add('hidden');
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.classList.add('overflow-hidden');
+
+            setTimeout(() => input.focus(), 50);
+        }
+
+        /**
+         * Menutup tetingkap modal pengesahan kata laluan
+         */
+        function closeAssetModal() {
+            const modal = document.getElementById('assetPasswordModal');
+            if (!modal) return;
+
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.body.classList.remove('overflow-hidden');
+        }
+
+        /**
+         * Menukar paparan kata laluan (tunjuk / sembunyi)
+         */
+        function toggleAssetPasswordVisibility() {
+            const input = document.getElementById('assetPasswordInput');
+            const eyeShow = document.getElementById('eyeIconShow');
+            const eyeHide = document.getElementById('eyeIconHide');
+
+            if (!input) return;
+
+            const isPassword = input.type === 'password';
+            input.type = isPassword ? 'text' : 'password';
+
+            if (eyeShow && eyeHide) {
+                eyeShow.classList.toggle('hidden', isPassword);
+                eyeHide.classList.toggle('hidden', !isPassword);
+            }
+            input.focus();
+        }
+
+        /**
+         * Mengesahkan kata laluan dan membuka Sistem Paparan Aset ICT di tab baharu
+         */
+        function verifyAssetPassword() {
+            const input = document.getElementById('assetPasswordInput');
+            const wrapper = document.getElementById('assetInputWrapper');
+            const errorMsg = document.getElementById('assetPasswordError');
+
+            if (!input) return;
+
+            if (input.value.trim() === ASSET_ACCESS_CODE) {
+                closeAssetModal();
+                window.open(ASSET_SYSTEM_URL, '_blank', 'noopener,noreferrer');
+                showToast('Pengesahan berjaya! Membuka Sistem Paparan Aset ICT...', 'success');
+            } else {
+                if (errorMsg) errorMsg.classList.remove('hidden');
+                input.classList.add('border-rose-500', 'focus:ring-rose-500', 'focus:border-rose-500');
+
+                // Animasi gegaran (shake) apabila kata laluan salah
+                if (wrapper) {
+                    wrapper.classList.remove('animate-shake');
+                    void wrapper.offsetWidth; // Trigger reflow
+                    wrapper.classList.add('animate-shake');
+                }
+                input.focus();
+                input.select();
+            }
+        }
+
+        /**
+         * Menyalin teks ke papan klip (clipboard) dan memaparkan notifikasi toast
          * @param {string} text - Teks atau pautan untuk disalin
-         * @param {string} successMessage - Mesej toast apabila berjaya
+         * @param {string} successMessage - Mesej kejayaan untuk toast
          */
         function copyText(text, successMessage) {
             try {
-                const tempTextarea = document.createElement('textarea');
-                tempTextarea.value = text;
-                tempTextarea.setAttribute('readonly', '');
-                tempTextarea.style.position = 'fixed';
-                tempTextarea.style.left = '-9999px';
-                tempTextarea.style.opacity = '0';
-                document.body.appendChild(tempTextarea);
-                tempTextarea.select();
-                tempTextarea.setSelectionRange(0, 99999);
-
+                const tempInput = document.createElement('textarea');
+                tempInput.value = text;
+                tempInput.setAttribute('readonly', '');
+                tempInput.style.position = 'fixed';
+                tempInput.style.left = '-9999px';
+                document.body.appendChild(tempInput);
+                tempInput.select();
+                tempInput.setSelectionRange(0, 99999);
                 const copied = document.execCommand('copy');
-                document.body.removeChild(tempTextarea);
+                document.body.removeChild(tempInput);
 
                 if (copied) {
-                    showToast(successMessage, 'success');
+                    showToast(successMessage || 'Berjaya disalin!', 'success');
                 } else {
-                    showToast('Tidak dapat menyalin secara automatik. Sila salin secara manual.', 'error');
+                    showToast('Gagal menyalin teks. Sila salin secara manual.', 'error');
                 }
             } catch (err) {
-                console.error('Ralat menyalin teks:', err);
-                showToast('Gagal menyalin pautan.', 'error');
+                showToast('Gagal menyalin teks. Sila salin secara manual.', 'error');
             }
         }
 
