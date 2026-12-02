@@ -238,14 +238,27 @@
 
         <!-- 3. JADUAL DATA ASET -->
         <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden print-shadow-none">
-            <div class="px-5 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="px-5 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <h2 class="text-base font-semibold text-slate-900 flex items-center gap-2">
                     <i data-lucide="table-2" class="w-4 h-4 text-slate-500"></i>
                     Senarai Rekod Peralatan ICT
                 </h2>
-                <span id="tableResultCount" class="text-xs font-medium text-slate-500 bg-slate-100 px-3 py-1 rounded-full">
-                    Memaparkan 0 daripada 0 rekod
-                </span>
+                <div class="flex items-center justify-between sm:justify-end gap-3 flex-wrap">
+                    <!-- Pilihan Bilangan Paparan -->
+                    <div class="flex items-center gap-2 text-xs text-slate-600 no-print">
+                        <label for="pageSizeSelect" class="font-medium whitespace-nowrap">Papar:</label>
+                        <select id="pageSizeSelect" onchange="changePageSize()" class="py-1.5 px-2.5 text-xs font-medium bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:bg-white cursor-pointer">
+                            <option value="10" selected>10</option>
+                            <option value="30">30</option>
+                            <option value="50">50</option>
+                            <option value="100">100</option>
+                        </select>
+                        <span class="text-slate-500">rekod</span>
+                    </div>
+                    <span id="tableResultCount" class="text-xs font-medium text-slate-500 bg-slate-100 px-3 py-1 rounded-full">
+                        Memaparkan 0 daripada 0 rekod
+                    </span>
+                </div>
             </div>
 
             <div class="overflow-x-auto">
@@ -281,6 +294,16 @@
                     <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
                     Set Semula Penapis
                 </button>
+            </div>
+
+            <!-- Kawalan Halaman (Pagination) -->
+            <div id="paginationControls" class="hidden px-5 py-3.5 border-t border-slate-200 bg-slate-50/70 flex flex-col sm:flex-row items-center justify-between gap-3 no-print">
+                <p id="paginationInfo" class="text-xs text-slate-600 font-medium">
+                    Halaman 1 daripada 1
+                </p>
+                <div id="paginationButtons" class="flex items-center gap-1.5 flex-wrap justify-center">
+                    <!-- Butang halaman dijana oleh JavaScript -->
+                </div>
             </div>
         </section>
 
@@ -702,9 +725,11 @@
         let allAssets = [];
         let filteredAssets = [];
         let isAdminUnlocked = false;
+        let currentPage = 1;
+        let pageSize = 10;
 
         // Kata laluan pentadbir untuk akses Sumber Data / Spreadsheet
-        const ADMIN_PASSWORD = 'adminpkbmukahict';
+        const ADMIN_PASSWORD = "adminpkbmukahict";
 
         // Kunci localStorage
         const STORAGE_KEY_URL = 'ict_asset_gsheet_url';
@@ -717,7 +742,7 @@
             setupDragAndDrop();
             updateAdminLockUI();
 
-            // 1. Semak jika ada pautan Google Sheets disimpan atau ditetapkan secara tetap
+            // 1. Semak jika ada pautan Google Sheets tersimpan atau pautan automatik lalai
             const savedUrl = localStorage.getItem(STORAGE_KEY_URL) || DEFAULT_SHEET_CSV_URL;
             if (savedUrl) {
                 document.getElementById('gsheetUrlInput').value = savedUrl;
@@ -852,6 +877,7 @@
                 );
             });
 
+            currentPage = 1;
             renderTable();
             updateSupervisionBanner(searchQuery);
         }
@@ -903,25 +929,52 @@
             applyFilters();
         }
 
-        // ================= PAPARAN JADUAL =================
+        // ================= PAPARAN JADUAL & HALAMAN =================
+        function changePageSize() {
+            const select = document.getElementById('pageSizeSelect');
+            pageSize = parseInt(select.value, 10) || 10;
+            currentPage = 1;
+            renderTable();
+        }
+
+        function goToPage(page) {
+            const totalPages = Math.max(1, Math.ceil(filteredAssets.length / pageSize));
+            if (page < 1 || page > totalPages) return;
+            currentPage = page;
+            renderTable();
+        }
+
         function renderTable() {
             const tbody = document.getElementById('assetTableBody');
             const emptyState = document.getElementById('emptyState');
             const countLabel = document.getElementById('tableResultCount');
+            const paginationControls = document.getElementById('paginationControls');
 
-            countLabel.textContent = `Memaparkan ${filteredAssets.length} daripada ${allAssets.length} rekod`;
+            const totalFiltered = filteredAssets.length;
 
-            if (filteredAssets.length === 0) {
+            if (totalFiltered === 0) {
+                countLabel.textContent = `Memaparkan 0 daripada ${allAssets.length} rekod`;
                 tbody.innerHTML = '';
                 emptyState.classList.remove('hidden');
+                paginationControls.classList.add('hidden');
                 return;
             }
 
+            const totalPages = Math.max(1, Math.ceil(totalFiltered / pageSize));
+            if (currentPage > totalPages) currentPage = totalPages;
+
+            const startIndex = (currentPage - 1) * pageSize;
+            const endIndex = Math.min(startIndex + pageSize, totalFiltered);
+            const pageItems = filteredAssets.slice(startIndex, endIndex);
+
+            countLabel.textContent = `Memaparkan ${startIndex + 1}–${endIndex} daripada ${totalFiltered} rekod`;
+
             emptyState.classList.add('hidden');
-            tbody.innerHTML = filteredAssets.map((item, idx) => {
+            tbody.innerHTML = pageItems.map((item, idx) => {
+                const actualIndex = startIndex + idx;
                 const badge = getCategoryBadgeHtml(item.kategori);
                 return `
-                    <tr onclick="openDetailModal(${idx})" class="hover:bg-blue-50/60 cursor-pointer transition-colors group">
+                    <tr onclick="openDetailModal(${actualIndex})" class="hover:bg-blue-50/60 cursor-pointer transition-colors group">
                         <td class="py-3.5 px-4 whitespace-nowrap">${badge}</td>
                         <td class="py-3.5 px-4 font-medium text-slate-900 whitespace-nowrap">${escapeHtml(item.namaPengguna)}</td>
                         <td class="py-3.5 px-4 text-slate-600 whitespace-nowrap">${escapeHtml(item.lokasi)}</td>
@@ -934,7 +987,62 @@
                 `;
             }).join('');
 
+            renderPagination(totalPages);
             lucide.createIcons();
+        }
+
+        function renderPagination(totalPages) {
+            const paginationControls = document.getElementById('paginationControls');
+            const infoEl = document.getElementById('paginationInfo');
+            const buttonsEl = document.getElementById('paginationButtons');
+
+            paginationControls.classList.remove('hidden');
+            infoEl.textContent = `Halaman ${currentPage} daripada ${totalPages}`;
+
+            let html = '';
+
+            // Butang Sebelumnya
+            const prevDisabled = currentPage === 1;
+            html += `
+                <button onclick="goToPage(${currentPage - 1})" ${prevDisabled ? 'disabled' : ''} class="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors ${prevDisabled ? 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'}">
+                    <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
+                    <span>Sebelumnya</span>
+                </button>
+            `;
+
+            // Jana nombor halaman dengan elipsis jika banyak halaman
+            const pagesToShow = [];
+            for (let i = 1; i <= totalPages; i++) {
+                if (i === 1 || i === totalPages || (i >= currentPage - 1 && i <= currentPage + 1)) {
+                    pagesToShow.push(i);
+                } else if (pagesToShow[pagesToShow.length - 1] !== '...') {
+                    pagesToShow.push('...');
+                }
+            }
+
+            pagesToShow.forEach(p => {
+                if (p === '...') {
+                    html += `<span class="px-2 py-1 text-xs text-slate-400">...</span>`;
+                } else {
+                    const isActive = p === currentPage;
+                    html += `
+                        <button onclick="goToPage(${p})" class="min-w-[32px] px-2.5 py-1.5 text-xs font-semibold rounded-lg border transition-colors ${isActive ? 'bg-blue-600 text-white border-blue-600 shadow-sm' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'}">
+                            ${p}
+                        </button>
+                    `;
+                }
+            });
+
+            // Butang Seterusnya
+            const nextDisabled = currentPage === totalPages;
+            html += `
+                <button onclick="goToPage(${currentPage + 1})" ${nextDisabled ? 'disabled' : ''} class="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors ${nextDisabled ? 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'}">
+                    <span>Seterusnya</span>
+                    <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                </button>
+            `;
+
+            buttonsEl.innerHTML = html;
         }
 
         function getCategoryBadgeHtml(kategori) {
