@@ -1,703 +1,1902 @@
 <!DOCTYPE html>
-<html lang="ms" class="scroll-smooth">
+<html lang="ms">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Portal rasmi Unit Teknologi Maklumat dan Komunikasi, Pejabat Kesihatan Bahagian Mukah. Akses borang aduan kerosakan ICT, permohonan peralatan ICT, permohonan e-mel MOH, direktori staf dan maklumat perhubungan.">
-    <title>Unit ICT • Pejabat Kesihatan Bahagian Mukah</title>
-
-    <!-- Fon Google: Inter untuk tipografi rasmi yang jelas dan moden -->
+    <title>Sistem Paparan Aset ICT PKB Mukah</title>
+    
+    <!-- Google Fonts: Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
-    <!-- Tailwind CSS CDN (Tiada langkah binaan / Zero build step untuk GitHub Pages) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- SheetJS (XLSX) CDN untuk membaca & mengeksport fail Excel (.xlsx, .xls) dan CSV -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
 
-    <!-- Konfigurasi Tema Warna Korporat Sektor Awam / KKM -->
+    <!-- jsPDF & AutoTable CDN untuk Export PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+
     <script>
         tailwind.config = {
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-                    },
-                    colors: {
-                        korporat: {
-                            DEFAULT: '#0f3d73',
-                            dark: '#0a2a52',
-                            biru: '#1e40af',
-                            aksen: '#0284c7',
-                            cerah: '#e0f2fe',
-                        }
+                        sans: ['Inter', 'sans-serif'],
                     }
                 }
             }
         }
     </script>
 
-    <!-- Gaya Tambahan Ringan -->
     <style>
-        body {
-            font-family: 'Inter', system-ui, -apple-system, sans-serif;
-            background-color: #f8fafc;
-        }
-
-        /* Corak latar belakang korporat untuk bahagian Hero */
-        .hero-bg {
-            background-color: #0f3d73;
-            background-image:
-                radial-gradient(at 88% 12%, rgba(2, 132, 199, 0.45) 0px, transparent 52%),
-                radial-gradient(at 12% 88%, rgba(30, 64, 175, 0.5) 0px, transparent 55%);
-        }
-
-        /* Animasi masuk halus untuk notifikasi toast */
-        @keyframes slideUpFade {
-            from {
-                opacity: 0;
-                transform: translateY(12px);
+        /* Gaya tambahan untuk cetakan (Print-friendly) */
+        @media print {
+            @page {
+                size: landscape;
+                margin: 12mm;
             }
-            to {
-                opacity: 1;
-                transform: translateY(0);
+            .no-print {
+                display: none !important;
+            }
+            .print-only {
+                display: block !important;
+            }
+            body {
+                background-color: white !important;
+                color: #0f172a !important;
+            }
+            table {
+                width: 100%;
+                border-collapse: collapse;
+                font-size: 10px;
+            }
+            th, td {
+                border: 1px solid #cbd5e1;
+                padding: 5px 6px;
+                text-align: left;
+                vertical-align: top;
+            }
+            th {
+                background-color: #f1f5f9 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
             }
         }
-        .toast-enter {
-            animation: slideUpFade 0.25s ease-out forwards;
+        
+        /* Custom scrollbar untuk jadual */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
         }
-
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
     </style>
 </head>
-<body class="text-slate-800 antialiased flex flex-col min-h-screen selection:bg-korporat-aksen/20 selection:text-korporat">
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
 
-    <!-- =================================================================== -->
-    <!-- BAR NAVIGASI UTAMA (STICKY NAVBAR)                                  -->
-    <!-- =================================================================== -->
-    <header class="sticky top-0 z-40 bg-korporat/95 backdrop-blur-md text-white shadow-md border-b border-white/10">
-        <!-- Jalur Aksen  di bahagian atas -->
-        <div class="h-1 w-full bg-gradient-to-r from-sky-400 via-korporat-aksen to-blue-500"></div>
+    <!-- ================= SKRIN LOG MASUK (KATA LALUAN AKSES LAMAN) ================= -->
+    <div id="siteLoginOverlay" class="fixed inset-0 z-[100] bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 flex items-center justify-center p-4 no-print">
+        <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="bg-blue-600 px-6 py-7 text-center text-white">
+                <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-white/15 backdrop-blur-sm mb-3 shadow-inner">
+                    <i data-lucide="shield-lock" class="w-8 h-8 text-white"></i>
+                </div>
+                <h1 class="text-xl font-bold tracking-tight">Sistem Paparan Aset ICT</h1>
+                <p class="text-xs text-blue-100 mt-1">PKB Mukah &bull; Akses Terhad</p>
+            </div>
 
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex items-center justify-between h-16 md:h-20">
-                <!-- Identiti Unit -->
-                <a href="#utama" class="flex items-center gap-3 group focus:outline-none">
-                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-korporat-aksen to-korporat-biru flex items-center justify-center shadow-md ring-2 ring-white/20 group-hover:scale-105 transition-transform">
-                        <!-- Ikon SVG Inline: Komputer & Perisai ICT -->
-                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                        </svg>
+            <form onsubmit="verifySiteAccess(event)" class="p-6 sm:p-7 space-y-5">
+                <div>
+                    <label for="sitePasswordInput" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                        Kata Laluan Akses
+                    </label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                            <i data-lucide="key-round" class="w-4 h-4"></i>
+                        </div>
+                        <input
+                            type="password"
+                            id="sitePasswordInput"
+                            autocomplete="current-password"
+                            placeholder="Masukkan kata laluan untuk masuk..."
+                            oninput="hideSitePasswordError()"
+                            class="block w-full pl-10 pr-10 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:bg-white transition-colors"
+                            required
+                        >
+                        <button type="button" onclick="toggleSitePasswordVisibility()" class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600" title="Tunjuk / Sembunyi Kata Laluan">
+                            <i id="sitePasswordEyeIcon" data-lucide="eye" class="w-4 h-4"></i>
+                        </button>
                     </div>
-                    <div class="leading-tight">
-                        <span class="block font-bold text-base sm:text-lg tracking-tight text-white">Unit ICT <span class="text-sky-300 font-normal">•</span> PKB Mukah</span>
-                    </div>
-                </a>
+                    <p id="sitePasswordError" class="hidden mt-2 text-xs font-medium text-red-600 flex items-center gap-1.5">
+                        <i data-lucide="alert-circle" class="w-3.5 h-3.5 shrink-0"></i>
+                        <span>Kata laluan tidak sah. Sila cuba lagi.</span>
+                    </p>
+                </div>
 
-                <!-- Pautan Navigasi Desktop -->
-                <nav class="hidden md:flex items-center space-x-1 lg:space-x-2" aria-label="Navigasi Utama">
-                    <a href="#utama" class="px-3.5 py-2 rounded-lg text-sm font-medium text-slate-200 hover:text-white hover:bg-white/10 transition-colors">Utama</a>
-                    <a href="#perkhidmatan" class="px-3.5 py-2 rounded-lg text-sm font-medium text-slate-200 hover:text-white hover:bg-white/10 transition-colors">Perkhidmatan & Sistem</a>
-                    <a href="#direktori" class="px-3.5 py-2 rounded-lg text-sm font-medium text-slate-200 hover:text-white hover:bg-white/10 transition-colors">Direktori Staf</a>
-                    <a href="#hubungi" class="ml-2 px-4 py-2 rounded-lg text-sm font-semibold bg-korporat-aksen hover:bg-sky-500 text-white shadow-sm transition-colors">Hubungi Kami</a>
-                </nav>
-
-                <!-- Butang Menu Hamburger (Mudah Alih) -->
-                <button id="mobileMenuBtn" type="button" class="md:hidden inline-flex items-center justify-center p-2.5 rounded-xl text-slate-200 hover:text-white hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-sky-400 transition" aria-controls="mobileMenu" aria-expanded="false" aria-label="Buka menu navigasi">
-                    <!-- Ikon Hamburger -->
-                    <svg id="iconMenuOpen" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
-                    </svg>
-                    <!-- Ikon Tutup (X) -->
-                    <svg id="iconMenuClose" class="w-6 h-6 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-                    </svg>
+                <button type="submit" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-xl transition-colors shadow-sm">
+                    <i data-lucide="log-in" class="w-4 h-4"></i>
+                    <span>Masuk ke Sistem</span>
                 </button>
+
+                <p class="text-[11px] text-center text-slate-400">
+                    Sila hubungi Unit ICT PKB Mukah sekiranya anda memerlukan kata laluan akses.
+                </p>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= KANDUNGAN APLIKASI (DISEMBUNYIKAN SEBELUM LOG MASUK) ================= -->
+    <div id="appWrapper" class="hidden flex-col min-h-screen">
+
+        <!-- ================= HEADER / NAVBAR ================= -->
+        <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm no-print">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between py-4 gap-3">
+                    <!-- Logo & Tajuk -->
+                    <div class="flex items-center gap-3">
+                        <div class="bg-blue-600 text-white p-2.5 rounded-xl shadow-sm flex items-center justify-center">
+                            <i data-lucide="monitor-smartphone" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <h1 class="text-xl font-bold text-slate-900 tracking-tight">Sistem Paparan Aset ICT PKB Mukah</h1>
+                            <p class="text-xs text-slate-500 flex items-center gap-1.5 mt-0.5">
+                                <span id="dataSourceIndicator" class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span>
+                                <span id="dataSourceLabel">Sumber: Data Contoh Terbina</span>
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Butang Tindakan Header -->
+                    <div class="flex items-center gap-2.5 flex-wrap">
+                        <button onclick="printFilteredAssets()" class="inline-flex items-center gap-2 px-3.5 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-xl hover:bg-slate-50 transition-colors shadow-sm">
+                            <i data-lucide="printer" class="w-4 h-4 text-slate-500"></i>
+                            <span class="hidden sm:inline">Cetak</span>
+                        </button>
+                        <button id="lockSessionHeaderBtn" onclick="lockAdminSession()" class="hidden inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium text-amber-700 bg-amber-50 border border-amber-200 rounded-xl hover:bg-amber-100 transition-colors shadow-sm" title="Kunci semula akses pentadbir">
+                            <i data-lucide="lock" class="w-4 h-4"></i>
+                            <span class="hidden sm:inline">Kunci Semula</span>
+                        </button>
+                        <button id="sourceModalBtn" onclick="requestSourceAccess()" class="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-xl hover:bg-blue-700 transition-colors shadow-sm">
+                            <i id="sourceBtnIcon" data-lucide="lock" class="w-4 h-4"></i>
+                            <span>Sumber Data / Spreadsheet</span>
+                        </button>
+                        <button onclick="logoutSite()" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium text-red-700 bg-red-50 border border-red-200 rounded-xl hover:bg-red-100 transition-colors shadow-sm" title="Log keluar dan kunci laman">
+                            <i data-lucide="log-out" class="w-4 h-4"></i>
+                            <span class="hidden sm:inline">Log Keluar</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- ================= KANDUNGAN UTAMA ================= -->
+        <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 no-print">
+
+            <!-- 1. KAD RINGKASAN (SUMMARY CARDS) -->
+            <section aria-label="Ringkasan Bilangan Aset">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    
+                    <!-- Kad: Jumlah Keseluruhan -->
+                    <button onclick="filterByCategoryCard('Semua')" id="card-Semua" class="summary-card text-left bg-white p-5 rounded-2xl border-2 border-blue-500 shadow-sm hover:shadow-md transition-all group relative overflow-hidden">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Jumlah Keseluruhan</p>
+                                <p id="count-total" class="text-3xl font-bold text-slate-900 mt-1">0</p>
+                            </div>
+                            <div class="p-3 bg-blue-50 text-blue-600 rounded-xl group-hover:scale-105 transition-transform">
+                                <i data-lucide="layers" class="w-6 h-6"></i>
+                            </div>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-3 flex items-center gap-1">
+                            <span>Klik untuk papar semua aset</span>
+                        </p>
+                    </button>
+
+                    <!-- Kad: Komputer -->
+                    <button onclick="filterByCategoryCard('Komputer')" id="card-Komputer" class="summary-card text-left bg-white p-5 rounded-2xl border-2 border-transparent hover:border-indigo-300 shadow-sm hover:shadow-md transition-all group">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Bilangan Komputer</p>
+                                <p id="count-komputer" class="text-3xl font-bold text-indigo-600 mt-1">0</p>
+                            </div>
+                            <div class="p-3 bg-indigo-50 text-indigo-600 rounded-xl group-hover:scale-105 transition-transform">
+                                <i data-lucide="monitor" class="w-6 h-6"></i>
+                            </div>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-3">Desktop / PC Pejabat</p>
+                    </button>
+
+                    <!-- Kad: Laptop -->
+                    <button onclick="filterByCategoryCard('Laptop')" id="card-Laptop" class="summary-card text-left bg-white p-5 rounded-2xl border-2 border-transparent hover:border-emerald-300 shadow-sm hover:shadow-md transition-all group">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Bilangan Laptop</p>
+                                <p id="count-laptop" class="text-3xl font-bold text-emerald-600 mt-1">0</p>
+                            </div>
+                            <div class="p-3 bg-emerald-50 text-emerald-600 rounded-xl group-hover:scale-105 transition-transform">
+                                <i data-lucide="laptop" class="w-6 h-6"></i>
+                            </div>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-3">Komputer Riba / Notebook</p>
+                    </button>
+
+                    <!-- Kad: Pencetak -->
+                    <button onclick="filterByCategoryCard('Pencetak')" id="card-Pencetak" class="summary-card text-left bg-white p-5 rounded-2xl border-2 border-transparent hover:border-amber-300 shadow-sm hover:shadow-md transition-all group">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Bilangan Pencetak</p>
+                                <p id="count-pencetak" class="text-3xl font-bold text-amber-600 mt-1">0</p>
+                            </div>
+                            <div class="p-3 bg-amber-50 text-amber-600 rounded-xl group-hover:scale-105 transition-transform">
+                                <i data-lucide="printer" class="w-6 h-6"></i>
+                            </div>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-3">Printer / Mesin Cetak</p>
+                    </button>
+
+                </div>
+            </section>
+
+            <!-- 2. BAHAGIAN CARIAN & PENAPIS -->
+            <section class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+                    
+                    <!-- Bar Carian Utama (Fokus Nama Pengguna) -->
+                    <div class="lg:col-span-6 relative">
+                        <label for="searchInput" class="sr-only">Cari Nama Pengguna atau Aset</label>
+                        <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
+                            <i data-lucide="search" class="w-5 h-5 text-slate-400"></i>
+                        </div>
+                        <input 
+                            type="text" 
+                            id="searchInput" 
+                            oninput="applyFilters()"
+                            placeholder="Cari Nama Pengguna untuk lihat peralatan di bawah seliaan (atau No. Aset, Lokasi, Model, IP)..." 
+                            class="block w-full pl-11 pr-10 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:bg-white transition-colors"
+                        >
+                        <button id="clearSearchBtn" onclick="clearSearchInput()" class="hidden absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600">
+                            <i data-lucide="x-circle" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+
+                    <!-- Penapis Kategori -->
+                    <div class="lg:col-span-2">
+                        <select id="categoryFilter" onchange="applyFilters()" class="block w-full py-2.5 px-3 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:bg-white">
+                            <option value="Semua">Semua Kategori</option>
+                            <option value="Komputer">Komputer</option>
+                            <option value="Laptop">Laptop</option>
+                            <option value="Pencetak">Pencetak</option>
+                        </select>
+                    </div>
+
+                    <!-- Penapis Lokasi -->
+                    <div class="lg:col-span-3">
+                        <select id="locationFilter" onchange="applyFilters()" class="block w-full py-2.5 px-3 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:bg-white">
+                            <option value="Semua">Semua Lokasi</option>
+                            <!-- Diisi secara automatik oleh JavaScript -->
+                        </select>
+                    </div>
+
+                    <!-- Butang Reset -->
+                    <div class="lg:col-span-1">
+                        <button onclick="resetAllFilters()" title="Set Semula Penapis" class="w-full h-full py-2.5 px-3 inline-flex items-center justify-center gap-1.5 text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors">
+                            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                            <span class="lg:hidden">Reset</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Bar Tindakan Carian: Export Excel, Export PDF & Cetak -->
+                <div class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                    <p class="text-xs text-slate-500 flex items-center gap-1.5">
+                        <i data-lucide="info" class="w-3.5 h-3.5 text-slate-400"></i>
+                        <span>Eksport atau cetak senarai peralatan berdasarkan hasil carian &amp; tapisan semasa.</span>
+                    </p>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <button onclick="exportToExcel()" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl hover:bg-emerald-100 transition-colors shadow-sm">
+                            <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+                            <span>Export Excel</span>
+                        </button>
+                        <button onclick="exportToPDF()" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl hover:bg-rose-100 transition-colors shadow-sm">
+                            <i data-lucide="file-text" class="w-4 h-4"></i>
+                            <span>Export PDF</span>
+                        </button>
+                        <button onclick="printFilteredAssets()" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-700 bg-slate-100 border border-slate-300 rounded-xl hover:bg-slate-200 transition-colors shadow-sm">
+                            <i data-lucide="printer" class="w-4 h-4"></i>
+                            <span>Cetak</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Banner Ringkasan Seliaan (Dipaparkan apabila membuat carian) -->
+                <div id="supervisionBanner" class="hidden bg-blue-50 border border-blue-200 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5 text-blue-900">
+                        <div class="p-1.5 bg-blue-100 rounded-lg text-blue-700">
+                            <i data-lucide="user-check" class="w-5 h-5"></i>
+                        </div>
+                        <div class="text-sm" id="supervisionText">
+                            <!-- Teks dinamik -->
+                        </div>
+                    </div>
+                    <div id="supervisionBreakdown" class="flex items-center gap-2 flex-wrap text-xs font-medium">
+                        <!-- Lencana pecahan kategori -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. JADUAL DATA ASET -->
+            <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="px-5 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <h2 class="text-base font-semibold text-slate-900 flex items-center gap-2">
+                        <i data-lucide="table-2" class="w-4 h-4 text-slate-500"></i>
+                        Senarai Rekod Peralatan ICT
+                    </h2>
+                    <div class="flex items-center justify-between sm:justify-end gap-3 flex-wrap">
+                        <!-- Pilihan Bilangan Paparan -->
+                        <div class="flex items-center gap-2 text-xs text-slate-600">
+                            <label for="pageSizeSelect" class="font-medium whitespace-nowrap">Papar:</label>
+                            <select id="pageSizeSelect" onchange="changePageSize()" class="py-1.5 px-2.5 text-xs font-medium bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:bg-white cursor-pointer">
+                                <option value="10" selected>10</option>
+                                <option value="30">30</option>
+                                <option value="50">50</option>
+                                <option value="100">100</option>
+                            </select>
+                            <span class="text-slate-500">rekod</span>
+                        </div>
+                        <span id="tableResultCount" class="text-xs font-medium text-slate-500 bg-slate-100 px-3 py-1 rounded-full">
+                            Memaparkan 0 daripada 0 rekod
+                        </span>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600 uppercase tracking-wider">
+                                <th class="py-3.5 px-4 whitespace-nowrap">Kategori</th>
+                                <th class="py-3.5 px-4 whitespace-nowrap">Nama Pengguna</th>
+                                <th class="py-3.5 px-4 whitespace-nowrap">Lokasi</th>
+                                <th class="py-3.5 px-4 whitespace-nowrap">Model</th>
+                                <th class="py-3.5 px-4 whitespace-nowrap">No. Aset</th>
+                                <th class="py-3.5 px-4 whitespace-nowrap">Serial Number</th>
+                                <th class="py-3.5 px-4 whitespace-nowrap">Hostname / IP Address</th>
+                                <th class="py-3.5 px-4 min-w-[200px]">Spesifikasi Peralatan</th>
+                            </tr>
+                        </thead>
+                        <tbody id="assetTableBody" class="divide-y divide-slate-200 text-sm">
+                            <!-- Baris jadual dijana oleh JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Keadaan Kosong (Tiada rekod ditemui) -->
+                <div id="emptyState" class="hidden py-14 px-4 text-center">
+                    <div class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-slate-100 text-slate-400 mb-3">
+                        <i data-lucide="search-x" class="w-7 h-7"></i>
+                    </div>
+                    <h3 class="text-base font-semibold text-slate-900">Tiada rekod ditemui</h3>
+                    <p class="text-sm text-slate-500 mt-1 max-w-md mx-auto">
+                        Tiada peralatan yang sepadan dengan carian atau penapis anda. Cuba gunakan kata kunci lain atau set semula penapis.
+                    </p>
+                    <button onclick="resetAllFilters()" class="mt-4 inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-xl transition-colors">
+                        <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                        Set Semula Penapis
+                    </button>
+                </div>
+
+                <!-- Kawalan Halaman (Pagination) -->
+                <div id="paginationControls" class="hidden px-5 py-3.5 border-t border-slate-200 bg-slate-50/70 flex flex-col sm:flex-row items-center justify-between gap-3">
+                    <p id="paginationInfo" class="text-xs text-slate-600 font-medium">
+                        Halaman 1 daripada 1
+                    </p>
+                    <div id="paginationButtons" class="flex items-center gap-1.5 flex-wrap justify-center">
+                        <!-- Butang halaman dijana oleh JavaScript -->
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- ================= PAPARAN KHUSUS CETAKAN (SEMUA REKOD TAPISAN) ================= -->
+        <section id="printOnlySection" class="hidden print-only p-2">
+            <div class="mb-4 border-b border-slate-300 pb-3">
+                <h1 class="text-lg font-bold text-slate-900">Sistem Paparan Aset ICT PKB Mukah</h1>
+                <p id="printMetaInfo" class="text-xs text-slate-600 mt-1"></p>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Bil.</th>
+                        <th>Kategori</th>
+                        <th>Nama Pengguna</th>
+                        <th>Lokasi</th>
+                        <th>Model</th>
+                        <th>No. Aset</th>
+                        <th>Serial Number</th>
+                        <th>Hostname / IP Address</th>
+                        <th>Spesifikasi Peralatan</th>
+                    </tr>
+                </thead>
+                <tbody id="printTableBody">
+                    <!-- Dijana secara automatik sebelum cetak -->
+                </tbody>
+            </table>
+        </section>
+
+        <!-- ================= FOOTER ================= -->
+        <footer class="bg-white border-t border-slate-200 py-4 mt-auto no-print">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
+                <p>&copy; 2026 Sistem Paparan Aset ICT PKB Mukah. Laman Web Statik Pengurusan Inventori.</p>
+                <p>Klik pada mana-mana baris jadual untuk melihat butiran penuh peralatan.</p>
+            </div>
+        </footer>
+
+    </div> <!-- Tamat #appWrapper -->
+
+    <!-- ================= MODAL 1: BUTIRAN PERALATAN ================= -->
+    <div id="detailModal" class="fixed inset-0 z-50 hidden overflow-y-auto no-print" aria-labelledby="detailModalTitle" role="dialog" aria-modal="true">
+        <div class="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:p-0">
+            <!-- Backdrop -->
+            <div onclick="closeDetailModal()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm transition-opacity"></div>
+
+            <!-- Panel Modal -->
+            <div class="relative inline-block w-full max-w-lg p-6 my-8 overflow-hidden text-left align-middle transition-all transform bg-white shadow-xl rounded-2xl border border-slate-200">
+                <div class="flex items-start justify-between border-b border-slate-100 pb-4">
+                    <div class="flex items-center gap-3">
+                        <div id="modalCategoryIcon" class="p-2.5 rounded-xl bg-blue-50 text-blue-600">
+                            <i data-lucide="monitor" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <span id="modalCategoryBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                                Kategori
+                            </span>
+                            <h3 id="detailModalTitle" class="text-lg font-bold text-slate-900 mt-1">Model Peralatan</h3>
+                        </div>
+                    </div>
+                    <button onclick="closeDetailModal()" class="p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-lg transition-colors">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <div class="mt-4 space-y-3.5 text-sm">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+                            <p class="text-xs text-slate-500 font-medium">Nama Pengguna (Seliaan)</p>
+                            <p id="modalUser" class="font-semibold text-slate-900 mt-0.5">-</p>
+                        </div>
+                        <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+                            <p class="text-xs text-slate-500 font-medium">Lokasi</p>
+                            <p id="modalLocation" class="font-semibold text-slate-900 mt-0.5">-</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-100 flex items-center justify-between">
+                        <div>
+                            <p class="text-xs text-slate-500 font-medium">No. Aset</p>
+                            <p id="modalAssetNo" class="font-mono font-semibold text-slate-900 mt-0.5">-</p>
+                        </div>
+                        <button onclick="copyField('modalAssetNo', 'No. Aset')" class="p-2 text-slate-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors" title="Salin No. Aset">
+                            <i data-lucide="copy" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-100 flex items-center justify-between">
+                        <div>
+                            <p class="text-xs text-slate-500 font-medium">Serial Number</p>
+                            <p id="modalSerial" class="font-mono font-semibold text-slate-900 mt-0.5">-</p>
+                        </div>
+                        <button onclick="copyField('modalSerial', 'Serial Number')" class="p-2 text-slate-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors" title="Salin Serial Number">
+                            <i data-lucide="copy" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-100 flex items-center justify-between">
+                        <div>
+                            <p class="text-xs text-slate-500 font-medium">Hostname / IP Address</p>
+                            <p id="modalHostIp" class="font-mono font-semibold text-slate-900 mt-0.5">-</p>
+                        </div>
+                        <button onclick="copyField('modalHostIp', 'Hostname / IP')" class="p-2 text-slate-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors" title="Salin Hostname / IP">
+                            <i data-lucide="copy" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+                        <p class="text-xs text-slate-500 font-medium">Spesifikasi Peralatan</p>
+                        <p id="modalSpecs" class="text-slate-800 mt-1 leading-relaxed">-</p>
+                    </div>
+                </div>
+
+                <div class="mt-6 flex items-center justify-between pt-4 border-t border-slate-100">
+                    <button id="modalFilterUserBtn" class="inline-flex items-center gap-1.5 text-xs font-medium text-blue-600 hover:text-blue-800">
+                        <i data-lucide="search" class="w-3.5 h-3.5"></i>
+                        Lihat semua aset pengguna ini
+                    </button>
+                    <button onclick="closeDetailModal()" class="px-4 py-2 text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors">
+                        Tutup
+                    </button>
+                </div>
             </div>
         </div>
+    </div>
 
-        <!-- Menu Dropdown Mudah Alih -->
-        <div id="mobileMenu" class="hidden md:hidden bg-korporat-dark border-t border-white/10">
-            <div class="px-4 pt-2 pb-4 space-y-1">
-                <a href="#utama" class="mobile-nav-link block px-3.5 py-2.5 rounded-xl text-base font-medium text-slate-200 hover:text-white hover:bg-white/10 transition">Utama</a>
-                <a href="#perkhidmatan" class="mobile-nav-link block px-3.5 py-2.5 rounded-xl text-base font-medium text-slate-200 hover:text-white hover:bg-white/10 transition">Perkhidmatan & Sistem</a>
-                <a href="#direktori" class="mobile-nav-link block px-3.5 py-2.5 rounded-xl text-base font-medium text-slate-200 hover:text-white hover:bg-white/10 transition">Direktori Staf</a>
-                <a href="#hubungi" class="mobile-nav-link block px-3.5 py-2.5 rounded-xl text-base font-semibold text-sky-300 hover:text-white hover:bg-white/10 transition">Hubungi Kami</a>
+    <!-- ================= MODAL 2: SUMBER DATA / SPREADSHEET ================= -->
+    <div id="sourceModal" class="fixed inset-0 z-50 hidden overflow-y-auto no-print" aria-labelledby="sourceModalTitle" role="dialog" aria-modal="true">
+        <div class="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:p-0">
+            <!-- Backdrop -->
+            <div onclick="closeSourceModal()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm transition-opacity"></div>
+
+            <!-- Panel Modal -->
+            <div class="relative inline-block w-full max-w-xl p-6 my-8 overflow-hidden text-left align-middle transition-all transform bg-white shadow-xl rounded-2xl border border-slate-200">
+                <div class="flex items-center justify-between border-b border-slate-200 pb-4">
+                    <div class="flex items-center gap-2.5">
+                        <div class="p-2 bg-blue-50 text-blue-600 rounded-xl">
+                            <i data-lucide="file-spreadsheet" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h3 id="sourceModalTitle" class="text-base font-bold text-slate-900">Sumber Data / Spreadsheet</h3>
+                            <p class="text-xs text-slate-500">Sambung Google Sheets (CSV) atau muat naik fail Excel/CSV</p>
+                        </div>
+                    </div>
+                    <button onclick="closeSourceModal()" class="p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-lg transition-colors">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <!-- Tab Pilihan Sumber -->
+                <div class="flex p-1 bg-slate-100 rounded-xl mt-4">
+                    <button id="tabBtnGsheets" onclick="switchSourceTab('gsheets')" class="flex-1 py-2 px-3 text-sm font-medium rounded-lg bg-white text-blue-600 shadow-sm transition-all">
+                        Google Sheets (CSV)
+                    </button>
+                    <button id="tabBtnUpload" onclick="switchSourceTab('upload')" class="flex-1 py-2 px-3 text-sm font-medium rounded-lg text-slate-600 hover:text-slate-900 transition-all">
+                        Muat Naik Fail Excel / CSV
+                    </button>
+                </div>
+
+                <!-- Kandungan Tab 1: Google Sheets -->
+                <div id="tabContentGsheets" class="mt-4 space-y-4">
+                    <div>
+                        <label for="gsheetUrlInput" class="block text-sm font-medium text-slate-700 mb-1.5">
+                            Pautan CSV Google Sheets ("Publish to web")
+                        </label>
+                        <input
+                            type="url"
+                            id="gsheetUrlInput"
+                            placeholder="https://docs.google.com/spreadsheets/d/e/.../pub?output=csv"
+                            class="block w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:bg-white transition-colors"
+                        >
+                    </div>
+                    <div class="bg-blue-50 border border-blue-100 rounded-xl p-3 text-xs text-blue-800 space-y-1">
+                        <p class="font-semibold">Cara mendapatkan pautan CSV dari Google Sheets:</p>
+                        <ol class="list-decimal list-inside space-y-0.5 text-blue-700">
+                            <li>Buka Google Sheets anda, klik <strong>File &gt; Share &gt; Publish to web</strong>.</li>
+                            <li>Pilih helaian (sheet) dan tukar format kepada <strong>Comma-separated values (.csv)</strong>.</li>
+                            <li>Klik <strong>Publish</strong>, salin pautan dan tampal di ruangan di atas.</li>
+                        </ol>
+                    </div>
+                    <button id="loadGsheetBtn" onclick="loadFromGoogleSheets()" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-xl transition-colors shadow-sm">
+                        <i data-lucide="cloud-download" class="w-4 h-4"></i>
+                        <span>Muat Data Google Sheets</span>
+                    </button>
+                </div>
+
+                <!-- Kandungan Tab 2: Muat Naik Fail -->
+                <div id="tabContentUpload" class="hidden mt-4 space-y-4">
+                    <div id="dropZone" onclick="document.getElementById('fileUploadInput').click()" class="border-2 border-dashed border-slate-300 hover:border-blue-400 hover:bg-slate-50 rounded-2xl p-8 text-center cursor-pointer transition-colors">
+                        <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-blue-50 text-blue-600 mb-3">
+                            <i data-lucide="upload-cloud" class="w-6 h-6"></i>
+                        </div>
+                        <p class="text-sm font-semibold text-slate-800">Klik untuk pilih fail atau seret fail ke sini</p>
+                        <p class="text-xs text-slate-500 mt-1">Menyokong fail Excel (<code>.xlsx</code>, <code>.xls</code>) dan <code>.csv</code></p>
+                        <input type="file" id="fileUploadInput" accept=".xlsx,.xls,.csv" onchange="handleFileUpload(event)" class="hidden">
+                    </div>
+                </div>
+
+                <!-- Bahagian Bawah Modal: Templat, Reset & Kunci Semula -->
+                <div class="mt-6 pt-4 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-2.5">
+                    <button onclick="downloadCsvTemplate()" class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-xl transition-colors">
+                        <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                        Muat Turun Templat CSV
+                    </button>
+                    <div class="flex items-center gap-2 w-full sm:w-auto">
+                        <button onclick="resetToSampleData()" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-medium text-amber-700 bg-amber-50 hover:bg-amber-100 rounded-xl transition-colors">
+                            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                            Reset Data Contoh
+                        </button>
+                        <button onclick="lockAdminSession()" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors">
+                            <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+                            Kunci Semula
+                        </button>
+                    </div>
+                </div>
             </div>
         </div>
-    </header>
+    </div>
 
-    <main class="flex-grow">
+    <!-- ================= MODAL 3: PENGESAHAN KATA LALUAN PENTADBIR ================= -->
+    <div id="passwordModal" class="fixed inset-0 z-50 hidden overflow-y-auto no-print" aria-labelledby="passwordModalTitle" role="dialog" aria-modal="true">
+        <div class="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:p-0">
+            <!-- Backdrop -->
+            <div onclick="closePasswordModal()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm transition-opacity"></div>
 
-        <!-- =================================================================== -->
-        <!-- BAHAGIAN 1: HERO / PENGENALAN                                  -->
-        <!-- =================================================================== -->
-        <section id="utama" class="hero-bg text-white relative overflow-hidden">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16 lg:py-18 relative z-10">
-                <div class="max-w-3xl">
-                    <!-- Lencana  -->
-                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 text-sky-200 text-xs sm:text-sm font-medium mb-6 backdrop-blur-sm">
-                        <svg class="w-4 h-4 text-sky-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
-                        </svg>
-                        <span>Portal Perkhidmatan ICT • Pejabat Kesihatan Bahagian Mukah</span>
-                    </div>
-
-                    <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight text-white">
-                        Unit Teknologi Maklumat dan Komunikasi
-                    </h1>
-                    <p class="mt-3 text-lg sm:text-xl lg:text-2xl font-semibold text-sky-300">
-                        Pejabat Kesihatan Bahagian Mukah
-                    </p>
-                    <p class="mt-5 text-slate-200 text-sm sm:text-base leading-relaxed max-w-2xl">
-                        Hab perkhidmatan ICT dalam talian bagi memudahkan warga kerja Pejabat Kesihatan Bahagian Mukah membuat aduan kerosakan,  peralatan ICT,  e-mel rasmi MOH, serta akses sistem paparan aset ICT secara pantas dan teratur.
-                    </p>
-
-                    <!-- Butang Panggilan Tindakan (CTA) Pantas -->
-                    <div class="mt-8 flex flex-wrap items-center gap-3.5">
-                        <a href="#perkhidmatan" class="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl bg-korporat-aksen hover:bg-sky-500 text-white text-sm sm:text-base font-semibold shadow-lg shadow-sky-900/30 transition-all hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-sky-300">
-                            <span>Akses Perkhidmatan & Sistem</span>
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 13.5L12 21m0 0l-7.5-7.5M12 21V3" />
-                            </svg>
-                        </a>
-                        <a href="#hubungi" class="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 text-white text-sm sm:text-base font-medium backdrop-blur-sm transition">
-                            <span>Hubungi Unit ICT</span>
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- =================================================================== -->
-        <!-- BAHAGIAN 2: PERKHIDMATAN & SISTEM UTAMA (GRID 2x2)                  -->
-        <!-- =================================================================== -->
-        <section id="perkhidmatan" class="py-16 md:py-20">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <!-- Tajuk Seksyen -->
-                <div class="text-center max-w-2xl mx-auto mb-12">
-                    <span class="inline-block px-3.5 py-1 rounded-full bg-korporat-cerah text-korporat text-xs font-bold uppercase tracking-wider mb-3">e-Perkhidmatan & Sistem ICT</span>
-                    <h2 class="text-2xl sm:text-3xl font-extrabold text-korporat">Perkhidmatan & Sistem Utama</h2>
-                    <p class="mt-3 text-sm sm:text-base text-slate-600">
-                        Sila pilih perkhidmatan atau sistem yang diperlukan di bawah. Pautan akan dibuka pada tab baharu untuk kemudahan anda.
-                    </p>
-                </div>
-
-                <!-- Grid 2x2 Kad Interaktif (1 lajur di telefon pintar, 2 lajur di tablet/desktop) -->
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
-
-                    <!-- KAD 1: Laporkan Kerosakan Peralatan ICT -->
-                    <article class="group bg-white rounded-2xl p-6 sm:p-7 border border-slate-200/90 shadow-sm hover:shadow-xl hover:border-korporat-aksen/40 transition-all duration-300 flex flex-col justify-between relative overflow-hidden">
-                        <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-rose-500 to-orange-400"></div>
-                        <div>
-                            <div class="flex items-center justify-between">
-                                <div class="w-12 h-12 rounded-xl bg-rose-50 text-rose-600 border border-rose-100 flex items-center justify-center group-hover:scale-105 transition-transform">
-                                    <!-- Ikon SVG Inline: Sepana / Penyelenggaraan -->
-                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M11.42 15.17L17.25 21A2.652 2.652 0 0021 17.25l-5.877-5.877M11.42 15.17l2.496-3.03c.317-.384.74-.626 1.208-.766M11.42 15.17l-4.655 5.653a2.548 2.548 0 11-3.586-3.586l6.837-5.63m5.108-.233c.55-.164 1.163-.188 1.743-.14a4.5 4.5 0 004.486-6.336l-3.276 3.277a3.004 3.004 0 01-2.25-2.25l3.276-3.276a4.5 4.5 0 00-6.336 4.486c.091 1.076-.071 2.264-.904 2.95l-.102.085m-1.745 1.437L5.909 7.5H4.5L2.25 3.75l1.5-1.5L7.5 4.5v1.409l4.26 4.26m-1.745 1.437l1.745-1.437m6.615 8.206L15.75 15.75M4.867 19.125h.008v.008h-.008v-.008z" />
-                                    </svg>
-                                </div>
-                                <span class="text-[11px] font-semibold uppercase tracking-wide px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">Google Form</span>
-                            </div>
-
-                            <h3 class="mt-5 text-lg font-bold text-korporat group-hover:text-korporat-biru transition-colors">
-                                Aduan Kerosakan Peralatan ICT
-                            </h3>
-                            <p class="mt-2.5 text-sm text-slate-600 leading-relaxed">
-                                Laporkan sebarang kerosakan perkakasan, perisian, pencetak, atau rangkaian ICT pejabat untuk tindakan segera.
-                            </p>
+            <!-- Panel Modal -->
+            <div class="relative inline-block w-full max-w-md p-6 my-8 overflow-hidden text-left align-middle transition-all transform bg-white shadow-xl rounded-2xl border border-slate-200">
+                <div class="flex items-center justify-between border-b border-slate-200 pb-4">
+                    <div class="flex items-center gap-2.5">
+                        <div class="p-2 bg-amber-50 text-amber-600 rounded-xl">
+                            <i data-lucide="shield-check" class="w-5 h-5"></i>
                         </div>
+                        <div>
+                            <h3 id="passwordModalTitle" class="text-base font-bold text-slate-900">Pengesahan Pentadbir</h3>
+                            <p class="text-xs text-slate-500">Akses terhad untuk mengurus data spreadsheet</p>
+                        </div>
+                    </div>
+                    <button onclick="closePasswordModal()" class="p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-lg transition-colors">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
 
-                        <div class="mt-7 pt-5 border-t border-slate-100 space-y-2.5">
-                            <a href="https://forms.gle/PPCfvLK5xKdKShEF6" target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-korporat hover:bg-korporat-biru text-white text-sm font-semibold shadow-sm transition">
-                                <span>Isi Borang Aduan</span>
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
-                                </svg>
-                            </a>
-                            <button type="button" onclick="copyText('https://forms.gle/PPCfvLK5xKdKShEF6', 'Pautan Borang Aduan Kerosakan disalin!')" class="w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-600 hover:text-korporat border border-slate-200/80 text-xs font-semibold transition">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 011.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 00-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 01-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 00-3.375-3.375h-1.5a1.125 1.125 0 01-1.125-1.125v-1.5a3.375 3.375 0 00-3.375-3.375H9.75" />
-                                </svg>
-                                <span>Salin Pautan</span>
+                <form onsubmit="verifyPassword(event)" class="mt-5 space-y-4">
+                    <div>
+                        <label for="adminPasswordInput" class="block text-sm font-medium text-slate-700 mb-1.5">
+                            Masukkan Kata Laluan
+                        </label>
+                        <div class="relative">
+                            <input
+                                type="password"
+                                id="adminPasswordInput"
+                                autocomplete="off"
+                                placeholder="Masukkan kata laluan pentadbir..."
+                                oninput="hidePasswordError()"
+                                class="block w-full pl-3.5 pr-10 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:bg-white transition-colors"
+                            >
+                            <button type="button" onclick="togglePasswordVisibility()" class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600" title="Tunjuk / Sembunyi Kata Laluan">
+                                <i id="passwordEyeIcon" data-lucide="eye" class="w-4 h-4"></i>
                             </button>
                         </div>
-                    </article>
-
-                    <!-- KAD 2: Permohonan Peralatan ICT -->
-                    <article class="group bg-white rounded-2xl p-6 sm:p-7 border border-slate-200/90 shadow-sm hover:shadow-xl hover:border-korporat-aksen/40 transition-all duration-300 flex flex-col justify-between relative overflow-hidden">
-                        <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-korporat-biru to-korporat-aksen"></div>
-                        <div>
-                            <div class="flex items-center justify-between">
-                                <div class="w-12 h-12 rounded-xl bg-sky-50 text-korporat-aksen border border-sky-100 flex items-center justify-center group-hover:scale-105 transition-transform">
-                                    <!-- Ikon SVG Inline: Komputer / Peralatan -->
-                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 17.25v1.007a3 3 0 01-.879 2.122L7.5 21h9l-.621-.621A3 3 0 0115 18.257V17.25m6-12V15a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 15V5.25m18 0A2.25 2.25 0 0018.75 3H5.25A2.25 2.25 0 003 5.25m18 0V12a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 12V5.25" />
-                                    </svg>
-                                </div>
-                                <span class="text-[11px] font-semibold uppercase tracking-wide px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">Google Form</span>
-                            </div>
-
-                            <h3 class="mt-5 text-lg font-bold text-korporat group-hover:text-korporat-biru transition-colors">
-                                Permohonan Peralatan ICT
-                            </h3>
-                            <p class="mt-2.5 text-sm text-slate-600 leading-relaxed">
-                                Permohonan peralatan ICT baharu atau pinjaman peralatan bagi kegunaan rasmi unit dan bahagian. Pemohon perlu log masuk e-mel rasmi MOH untuk membuat permohonan.
-                            </p>
-                        </div>
-
-                        <div class="mt-7 pt-5 border-t border-slate-100 space-y-2.5">
-                            <a href="https://forms.gle/SE1ZEzBRqEDDXD51A" target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-korporat hover:bg-korporat-biru text-white text-sm font-semibold shadow-sm transition">
-                                <span>Isi Borang Permohonan</span>
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
-                                </svg>
-                            </a>
-                            <button type="button" onclick="copyText('https://forms.gle/SE1ZEzBRqEDDXD51A', 'Pautan Borang Permohonan Peralatan disalin!')" class="w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-600 hover:text-korporat border border-slate-200/80 text-xs font-semibold transition">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 011.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 00-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 01-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 00-3.375-3.375h-1.5a1.125 1.125 0 01-1.125-1.125v-1.5a3.375 3.375 0 00-3.375-3.375H9.75" />
-                                </svg>
-                                <span>Salin Pautan</span>
-                            </button>
-                        </div>
-                    </article>
-
-                    <!-- KAD 3: Permohonan E-mel MOH -->
-                    <article class="group bg-white rounded-2xl p-6 sm:p-7 border border-slate-200/90 shadow-sm hover:shadow-xl hover:border-korporat-aksen/40 transition-all duration-300 flex flex-col justify-between relative overflow-hidden">
-                        <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-teal-500 to-sky-400"></div>
-                        <div>
-                            <div class="flex items-center justify-between">
-                                <div class="w-12 h-12 rounded-xl bg-teal-50 text-teal-600 border border-teal-100 flex items-center justify-center group-hover:scale-105 transition-transform">
-                                    <!-- Ikon SVG Inline: E-mel -->
-                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
-                                    </svg>
-                                </div>
-                                <span class="text-[11px] font-semibold uppercase tracking-wide px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">Google Drive</span>
-                            </div>
-
-                            <h3 class="mt-5 text-lg font-bold text-korporat group-hover:text-korporat-biru transition-colors">
-                                Permohonan E-mel MOH
-                            </h3>
-                            <p class="mt-2.5 text-sm text-slate-600 leading-relaxed">
-                                Muat turun dan lengkapkan borang permohonan akaun e-mel rasmi Kementerian Kesihatan Malaysia (<span class="font-medium text-slate-700">@moh.gov.my</span>).
-                            </p>
-                        </div>
-
-                        <div class="mt-7 pt-5 border-t border-slate-100 space-y-2.5">
-                            <a href="https://drive.google.com/file/d/1EBJuXipPLlSOJr0u1G0zx7lEAMzKsncs/view?usp=drive_link" target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-korporat hover:bg-korporat-biru text-white text-sm font-semibold shadow-sm transition">
-                                <span>Buka / Muat Turun Borang</span>
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
-                                </svg>
-                            </a>
-                            <button type="button" onclick="copyText('https://drive.google.com/file/d/1EBJuXipPLlSOJr0u1G0zx7lEAMzKsncs/view?usp=drive_link', 'Pautan Borang E-mel MOH disalin!')" class="w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-600 hover:text-korporat border border-slate-200/80 text-xs font-semibold transition">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 011.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 00-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 01-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 00-3.375-3.375h-1.5a1.125 1.125 0 01-1.125-1.125v-1.5a3.375 3.375 0 00-3.375-3.375H9.75" />
-                                </svg>
-                                <span>Salin Pautan</span>
-                            </button>
-                        </div>
-                    </article>
-
-                    <!-- KAD 4: Sistem Paparan Aset ICT -->
-                    <article class="group bg-white rounded-2xl p-6 sm:p-7 border border-slate-200/90 shadow-sm hover:shadow-xl hover:border-korporat-aksen/40 transition-all duration-300 flex flex-col justify-between relative overflow-hidden">
-                        <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-amber-500 to-korporat"></div>
-                        <div>
-                            <div class="flex items-center justify-between gap-2 flex-wrap">
-                                <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 border border-amber-100 flex items-center justify-center group-hover:scale-105 transition-transform">
-                                    <!-- Ikon SVG Inline: Pangkalan Data / Inventori Aset -->
-                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 6.375c0 2.278-3.694 4.125-8.25 4.125S3.75 8.653 3.75 6.375m16.5 0c0-2.278-3.694-4.125-8.25-4.125S3.75 4.097 3.75 6.375m16.5 0v11.25c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125V6.375m16.5 0v3.75m-16.5-3.75v3.75m16.5 0v3.75C20.25 16.153 16.556 18 12 18s-8.25-1.847-8.25-4.125v-3.75m16.5 0c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125" />
-                                    </svg>
-                                </div>
-                                  <!-- Lencana Akses Terhad -->
-                                <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200/80">
-                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
-                                    </svg>
-                                    <span>Akses Terhad / Kata Laluan</span>
-                                </span>
-                            </div>
-
-                            <h3 class="mt-5 text-lg font-bold text-korporat group-hover:text-korporat-biru transition-colors">
-                                Sistem Paparan Aset ICT
-                            </h3>
-                            <p class="mt-2.5 text-sm text-slate-600 leading-relaxed">
-                                Paparan dan semakan rekod inventori serta aset ICT pejabat bagi kegunaan dalaman staf yang dibenarkan.
-                            </p>
-                        </div>
-
-                        <div class="mt-7 pt-5 border-t border-slate-100 space-y-2.5">
-                            <a href="https://pkbmukahict.github.io/sistem_aset_ict.html" target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-korporat hover:bg-korporat-biru text-white text-sm font-semibold shadow-sm transition">
-                                <span>Akses Sistem Aset ICT</span>
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
-                                </svg>
-                            </a>
-                            <button type="button" onclick="copyText('https://pkbmukahict.github.io/sistem_aset_ict.html', 'Pautan Sistem Paparan Aset ICT disalin!')" class="w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-600 hover:text-korporat border border-slate-200/80 text-xs font-semibold transition">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 011.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 00-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 01-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 00-3.375-3.375h-1.5a1.125 1.125 0 01-1.125-1.125v-1.5a3.375 3.375 0 00-3.375-3.375H9.75" />
-                                </svg>
-                                <span>Salin Pautan</span>
-                            </button>
-                        </div>
-                    </article>
-
-                </div>
-            </div>
-        </section>
-
-        <!-- =================================================================== -->
-        <!-- BAHAGIAN 3: DIREKTORI STAF                                          -->
-        <!-- =================================================================== -->
-        <section id="direktori" class="py-16 md:py-20 bg-white border-y border-slate-200/80">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <!-- Tajuk Seksyen -->
-                <div class="text-center max-w-2xl mx-auto mb-12">
-                    <span class="inline-block px-3.5 py-1 rounded-full bg-korporat-cerah text-korporat text-xs font-bold uppercase tracking-wider mb-3">Pasukan Kami</span>
-                    <h2 class="text-2xl sm:text-3xl font-extrabold text-korporat">Direktori Staf</h2>
-                    <p class="mt-3 text-sm sm:text-base text-slate-600">
-                        Warga kerja Unit Teknologi Maklumat dan Komunikasi, Pejabat Kesihatan Bahagian Mukah.
-                    </p>
-                </div>
-
-                <!-- Grid 3 Kad Profil Staf -->
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
-
-                    <!-- Staf 1: Ketua Unit -->
-                    <div class="group bg-slate-50 hover:bg-white rounded-2xl p-7 border border-slate-200/80 hover:border-korporat-aksen/40 shadow-sm hover:shadow-lg transition-all duration-300 text-center">
-                        <div class="w-20 h-20 mx-auto rounded-2xl bg-gradient-to-br from-korporat to-korporat-biru text-white flex items-center justify-center text-2xl font-bold tracking-wide shadow-md ring-4 ring-white group-hover:scale-105 transition-transform">
-                            MA
-                        </div>
-                        <div class="mt-5">
-                            <span class="inline-flex items-center px-3 py-1 rounded-full bg-korporat/10 text-korporat text-xs font-bold uppercase tracking-wide">
-                                Ketua Unit
-                            </span>
-                            <h3 class="mt-3.5 text-lg font-bold text-slate-900">Mohammad Azri bin Ahmad Najib</h3>
-                            <p class="mt-1 text-xs sm:text-sm text-slate-500">Penolong Pegawai Teknologi Maklumat FA6</p>
-                        </div>
-                    </div>
-
-                    <!-- Staf 2: Juruteknik Komputer -->
-                    <div class="group bg-slate-50 hover:bg-white rounded-2xl p-7 border border-slate-200/80 hover:border-korporat-aksen/40 shadow-sm hover:shadow-lg transition-all duration-300 text-center">
-                        <div class="w-20 h-20 mx-auto rounded-2xl bg-gradient-to-br from-korporat-biru to-korporat-aksen text-white flex items-center justify-center text-2xl font-bold tracking-wide shadow-md ring-4 ring-white group-hover:scale-105 transition-transform">
-                            ZR
-                        </div>
-                        <div class="mt-5">
-                            <span class="inline-flex items-center px-3 py-1 rounded-full bg-sky-100 text-korporat-aksen text-xs font-bold uppercase tracking-wide">
-                                Juruteknik Komputer
-                            </span>
-                            <h3 class="mt-3.5 text-lg font-bold text-slate-900">Zainal bin Rapa-ee</h3>
-                            <p class="mt-1 text-xs sm:text-sm text-slate-500">Juruteknik Komputer FT2</p>
-                        </div>
-                    </div>
-
-                    <!-- Staf 3: MyStep -->
-                    <div class="group bg-slate-50 hover:bg-white rounded-2xl p-7 border border-slate-200/80 hover:border-korporat-aksen/40 shadow-sm hover:shadow-lg transition-all duration-300 text-center">
-                        <div class="w-20 h-20 mx-auto rounded-2xl bg-gradient-to-br from-teal-600 to-korporat-aksen text-white flex items-center justify-center text-2xl font-bold tracking-wide shadow-md ring-4 ring-white group-hover:scale-105 transition-transform">
-                            AZ
-                        </div>
-                        <div class="mt-5">
-                            <span class="inline-flex items-center px-3 py-1 rounded-full bg-teal-100 text-teal-800 text-xs font-bold uppercase tracking-wide">
-                                MyStep
-                            </span>
-                            <h3 class="mt-3.5 text-lg font-bold text-slate-900">Andee Zestman bin Francis</h3>
-                            <p class="mt-1 text-xs sm:text-sm text-slate-500">Penolong Pegawai Teknologi Maklumat FA5</p>
-                        </div>
-                    </div>
-
-                </div>
-            </div>
-        </section>
-
-        <!-- =================================================================== -->
-        <!-- BAHAGIAN 4: ALAMAT & HUBUNGI KAMI                                   -->
-        <!-- =================================================================== -->
-        <section id="hubungi" class="py-16 md:py-20">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <!-- Tajuk Seksyen -->
-                <div class="text-center max-w-2xl mx-auto mb-12">
-                    <span class="inline-block px-3.5 py-1 rounded-full bg-korporat-cerah text-korporat text-xs font-bold uppercase tracking-wider mb-3">Maklumat Perhubungan</span>
-                    <h2 class="text-2xl sm:text-3xl font-extrabold text-korporat">Alamat & Hubungi Kami</h2>
-                    <p class="mt-3 text-sm sm:text-base text-slate-600">
-                        Hubungi kami untuk sebarang pertanyaan, sokongan teknikal, atau urusan rasmi berkaitan ICT.
-                    </p>
-                </div>
-
-                <!-- Susun Atur 2 Lajur -->
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
-
-                    <!-- Lajur Kiri: Alamat Lengkap, Telefon, E-mel & Peta -->
-                    <div class="lg:col-span-7 bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/90 shadow-sm flex flex-col justify-between">
-                        <div class="space-y-6">
-                            <!-- Alamat Pejabat -->
-                            <div class="flex items-start gap-4">
-                                <div class="w-12 h-12 rounded-xl bg-korporat-cerah text-korporat flex items-center justify-center shrink-0">
-                                    <!-- Ikon SVG Inline: Lokasi -->
-                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
-                                    </svg>
-                                </div>
-                                <div>
-                                    <h3 class="text-base font-bold text-korporat">Alamat Pejabat</h3>
-                                    <address class="not-italic mt-1.5 text-sm text-slate-600 leading-relaxed">
-                                        <strong class="text-slate-800">Unit Teknologi Maklumat dan Komunikasi</strong><br>
-                                        Pejabat Kesihatan Bahagian Mukah<br>
-                                        Jalan Haji Mohd Pauzi<br>
-                                        96400 Mukah<br>
-                                        Sarawak
-                                    </address>
-                                </div>
-                            </div>
-
-                            <!-- Saluran Telefon & E-mel -->
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-                                <!-- Telefon -->
-                                <a href="tel:084873301" class="group flex items-center gap-3.5 p-4 rounded-xl bg-slate-50 hover:bg-korporat-cerah/50 border border-slate-200/80 hover:border-korporat-aksen/40 transition">
-                                    <div class="w-10 h-10 rounded-lg bg-white text-korporat shadow-sm flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-                                        <!-- Ikon SVG Inline: Telefon -->
-                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z" />
-                                        </svg>
-                                    </div>
-                                    <div>
-                                        <span class="block text-xs font-medium text-slate-500">Telefon</span>
-                                        <span class="block text-sm font-bold text-korporat group-hover:text-korporat-biru">084-873301</span>
-                                    </div>
-                                </a>
-
-                                <!-- E-mel + Butang Salin E-mel -->
-                                <div class="flex items-center justify-between gap-2 p-4 rounded-xl bg-slate-50 border border-slate-200/80">
-                                    <a href="mailto:pkbmukahict@moh.gov.my" class="group flex items-center gap-3 min-w-0">
-                                        <div class="w-10 h-10 rounded-lg bg-white text-korporat shadow-sm flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-                                            <!-- Ikon SVG Inline: E-mel -->
-                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
-                                            </svg>
-                                        </div>
-                                        <div class="min-w-0">
-                                            <span class="block text-xs font-medium text-slate-500">E-Mel Rasmi</span>
-                                            <span class="block text-sm font-bold text-korporat group-hover:text-korporat-biru truncate">pkbmukahict@moh.gov.my</span>
-                                        </div>
-                                    </a>
-                                    <button type="button" onclick="copyText('pkbmukahict@moh.gov.my', 'Alamat e-mel pkbmukahict@moh.gov.my disalin!')" title="Salin alamat e-mel" aria-label="Salin alamat e-mel" class="p-2 rounded-lg bg-white hover:bg-korporat-cerah text-slate-500 hover:text-korporat border border-slate-200 transition shrink-0">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 011.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 00-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 01-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 00-3.375-3.375h-1.5a1.125 1.125 0 01-1.125-1.125v-1.5a3.375 3.375 0 00-3.375-3.375H9.75" />
-                                        </svg>
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Butang Google Maps -->
-                        <div class="mt-8 pt-6 border-t border-slate-100">
-                            <a href="https://www.google.com/maps/search/?api=1&query=Pejabat+Kesihatan+Bahagian+Mukah,+Jalan+Haji+Mohd+Pauzi,+96400+Mukah,+Sarawak" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3 rounded-xl bg-korporat hover:bg-korporat-biru text-white text-sm font-semibold shadow-sm transition">
-                                <svg class="w-5 h-5 text-sky-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 6.75V15m6-6v8.25m.503 3.498l4.875-2.437c.381-.19.622-.58.622-1.006V4.82c0-.836-.88-1.38-1.628-1.006l-3.869 1.934c-.317.159-.69.159-1.006 0L9.503 3.252a1.125 1.125 0 00-1.006 0L3.622 5.689C3.24 5.88 3 6.27 3 6.695V19.18c0 .836.88 1.38 1.628 1.006l3.869-1.934c.317-.159.69-.159 1.006 0l4.994 2.497c.317.158.69.158 1.006 0z" />
-                                </svg>
-                                <span>Buka di Google Maps</span>
-                                <svg class="w-3.5 h-3.5 opacity-80" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
-                                </svg>
-                            </a>
-                        </div>
-                    </div>
-
-                    <!-- Lajur Kanan: Waktu Operasi Pejabat -->
-                    <div class="lg:col-span-5 bg-korporat text-white rounded-2xl p-6 sm:p-8 shadow-md flex flex-col justify-between relative overflow-hidden">
-                        <div class="absolute -right-12 -bottom-12 w-48 h-48 rounded-full bg-korporat-aksen/30 blur-2xl pointer-events-none"></div>
-
-                        <div class="relative z-10">
-                            <div class="flex items-center gap-3.5 mb-6">
-                                <div class="w-11 h-11 rounded-xl bg-white/10 text-sky-300 flex items-center justify-center shrink-0">
-                                    <!-- Ikon SVG Inline: Jam -->
-                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                    </svg>
-                                </div>
-                                <div>
-                                    <h3 class="text-lg font-bold">Waktu Operasi Pejabat</h3>
-                                    <p class="text-xs text-slate-300">Sokongan & Kaunter Unit ICT</p>
-                                </div>
-                            </div>
-
-                            <div class="space-y-3.5 text-sm">
-                                <div class="p-4 rounded-xl bg-white/10 border border-white/10">
-                                    <div class="flex items-center justify-between font-semibold text-sky-200 mb-1.5">
-                                        <span>Isnin – Khamis</span>
-                                        <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200">Beroperasi</span>
-                                    </div>
-                                    <p class="text-white font-semibold">8:00 pagi – 1:00 petang</p>
-                                    <p class="text-white font-semibold">2:00 petang – 5:00 petang</p>
-                                </div>
-
-                                <div class="p-4 rounded-xl bg-white/10 border border-white/10">
-                                    <div class="flex items-center justify-between font-semibold text-sky-200 mb-1.5">
-                                        <span>Jumaat</span>
-                                        <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200">Beroperasi</span>
-                                    </div>
-                                    <p class="text-white font-semibold">8:00 pagi – 11:45 pagi</p>
-                                    <p class="text-white font-semibold">2:15 petang – 5:00 petang</p>
-                                </div>
-
-                                <div class="p-4 rounded-xl bg-white/5 border border-white/10 flex items-center justify-between">
-                                    <span class="font-medium text-slate-200">Sabtu, Ahad & Cuti Umum</span>
-                                    <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-rose-400/20 text-rose-200">Tutup</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <p class="relative z-10 mt-6 text-xs text-slate-300 leading-relaxed flex items-start gap-2">
-                            <svg class="w-4 h-4 text-sky-300 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z" />
-                            </svg>
-                            <span>Sila lengkapkan borang dalam talian bagi memudahkan tindakan dan rekod penyelenggaraan oleh pihak Unit ICT.</span>
+                        <p id="passwordErrorMsg" class="hidden mt-2 text-xs font-medium text-red-600 flex items-center gap-1.5">
+                            <i data-lucide="alert-circle" class="w-3.5 h-3.5 shrink-0"></i>
+                            <span>Kata laluan salah. Sila cuba lagi.</span>
                         </p>
                     </div>
 
-                </div>
-            </div>
-        </section>
-
-    </main>
-
-    <!-- =================================================================== -->
-    <!-- BAHAGIAN 5: FOOTER KORPORAT RINGKAS                                 -->
-    <!-- =================================================================== -->
-    <footer class="bg-gradient-to-b from-[#092547] to-[#0f3d73] text-slate-200 border-t-4 border-[#0284c7]">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-            <div class="flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-slate-300">
-                <div class="text-center md:text-left space-y-1">
-                    <p class="text-slate-200 font-medium">
-                        &copy; <span id="currentYear">2026</span> Unit Teknologi Maklumat dan Komunikasi, Pejabat Kesihatan Bahagian Mukah. Hak Cipta Terpelihara.
-                    </p>
-                
-                </div>
-
-                <!-- Butang Kembali ke Atas -->
-                <button type="button" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/10 hover:bg-korporat-aksen text-white font-semibold border border-white/15 transition-colors focus:outline-none focus:ring-2 focus:ring-sky-300 shrink-0" aria-label="Kembali ke bahagian atas halaman">
-                    <span>Kembali ke Atas</span>
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 15.75l7.5-7.5 7.5 7.5" />
-                    </svg>
-                </button>
+                    <div class="flex items-center justify-end gap-2 pt-2">
+                        <button type="button" onclick="closePasswordModal()" class="px-4 py-2 text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors">
+                            Batal
+                        </button>
+                        <button type="submit" class="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-xl transition-colors shadow-sm">
+                            <i data-lucide="unlock" class="w-4 h-4"></i>
+                            <span>Buka Kunci</span>
+                        </button>
+                    </div>
+                </form>
             </div>
         </div>
-    </footer>
+    </div>
 
-    <!-- =================================================================== -->
-    <!-- KONTENA NOTIFIKASI TOAST (RINGKAS & MODEN)                          -->
-    <!-- =================================================================== -->
-    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none" aria-live="polite"></div>
+    <!-- ================= TOAST NOTIFICATION ================= -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-[110] flex flex-col gap-2 pointer-events-none no-print"></div>
 
-    <!-- =================================================================== -->
-    <!-- SKRIP JAVASCRIPT (MENU & SALIN PAUTAN/E-MEL)                        -->
-    <!-- =================================================================== -->
+    <!-- ================= JAVASCRIPT UTAMA ================= -->
     <script>
         /**
-         * Inisialisasi menu navigasi mudah alih apabila DOM sedia
+         * ============================================================================
+         * KONFIGURASI KATA LALUAN & PAUTAN GOOGLE SHEETS
+         * ============================================================================
          */
-        document.addEventListener('DOMContentLoaded', () => {
-            // Tetapkan tahun hak cipta semasa secara dinamik pada footer
-            const yearEl = document.getElementById('currentYear');
-            if (yearEl) {
-                yearEl.textContent = new Date().getFullYear();
+        const SITE_ACCESS_PASSWORD = "pkbmukahict";
+        const SESSION_ACCESS_KEY = "ict_pkb_site_unlocked";
+
+        const ADMIN_PASSWORD = "adminpkbmukahict";
+
+        const DEFAULT_SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQz6cJDLnrtnb_AQ-6qsCO6urpo8Gwpfcke3MUJdOhHSBBADkoYihKBFFHIq6RSyg/pub?gid=1451312626&single=true&output=csv";
+
+        /**
+         * DATA CONTOH TERBINA (SAMPLE DATA)
+         */
+        const SAMPLE_DATA = [
+            {
+                kategori: "Laptop",
+                namaPengguna: "Ahmad bin Ismail",
+                lokasi: "Bahagian Pengurusan ICT, Aras 3",
+                model: "Dell Latitude 5430",
+                noAset: "KKM/ICT/2024/L001",
+                serialNumber: "DL5430-892341A",
+                hostnameIp: "ICT-AHMAD-LT / 10.22.14.101",
+                spesifikasi: "Intel Core i7-1265U, 16GB RAM, 512GB NVMe SSD, Windows 11 Pro"
+            },
+            {
+                kategori: "Pencetak",
+                namaPengguna: "Ahmad bin Ismail",
+                lokasi: "Bahagian Pengurusan ICT, Aras 3",
+                model: "HP LaserJet Pro M404dn",
+                noAset: "KKM/ICT/2023/P012",
+                serialNumber: "HPLJ-40499821",
+                hostnameIp: "PRN-ICT-A3 / 10.22.14.201",
+                spesifikasi: "Monochrome Laser, Duplex Auto, Rangkaian Ethernet LAN"
+            },
+            {
+                kategori: "Komputer",
+                namaPengguna: "Siti Nurhaliza binti Hassan",
+                lokasi: "Unit Kewangan & Akaun, Aras 2",
+                model: "HP ProDesk 600 G6 SFF",
+                noAset: "KKM/KEW/2023/PC015",
+                serialNumber: "HP600G6-771209B",
+                hostnameIp: "KEW-SITI-PC / 10.22.12.45",
+                spesifikasi: "Intel Core i5-10500, 16GB RAM, 512GB SSD, Monitor 24\" IPS, Win 11 Pro"
+            },
+            {
+                kategori: "Pencetak",
+                namaPengguna: "Siti Nurhaliza binti Hassan",
+                lokasi: "Unit Kewangan & Akaun, Aras 2",
+                model: "Epson EcoTank L5290",
+                noAset: "KKM/KEW/2024/P004",
+                serialNumber: "EPS-L5290-33412",
+                hostnameIp: "PRN-KEW-02 / 10.22.12.210",
+                spesifikasi: "All-in-One Warna (Print, Scan, Copy, Fax), Wi-Fi & LAN, ADF"
+            },
+            {
+                kategori: "Komputer",
+                namaPengguna: "Mohd Faizal bin Abdullah",
+                lokasi: "Unit Sumber Manusia, Aras 2",
+                model: "Lenovo ThinkCentre M70q Tiny",
+                noAset: "KKM/SM/2023/PC008",
+                serialNumber: "LNV-M70Q-550192",
+                hostnameIp: "SM-FAIZAL-PC / 10.22.12.88",
+                spesifikasi: "Intel Core i5-12400T, 8GB RAM, 512GB SSD, Monitor 22\" FHD"
+            },
+            {
+                kategori: "Laptop",
+                namaPengguna: "Mohd Faizal bin Abdullah",
+                lokasi: "Unit Sumber Manusia, Aras 2",
+                model: "Lenovo ThinkPad E14 Gen 4",
+                noAset: "KKM/SM/2024/L009",
+                serialNumber: "LNV-E14G4-90182",
+                hostnameIp: "SM-FAIZAL-LT / 10.22.12.112",
+                spesifikasi: "Intel Core i5-1235U, 16GB RAM, 512GB SSD, 14\" FHD, Win 11 Pro"
+            },
+            {
+                kategori: "Laptop",
+                namaPengguna: "Nurul Ain binti Yusof",
+                lokasi: "Bahagian Perolehan, Aras 4",
+                model: "HP EliteBook 840 G9",
+                noAset: "KKM/PER/2024/L018",
+                serialNumber: "HPEB-840G9-4410",
+                hostnameIp: "PER-AIN-LT / 10.22.16.33",
+                spesifikasi: "Intel Core i7-1255U, 16GB DDR5, 1TB SSD, 14\" WUXGA, Win 11 Pro"
+            },
+            {
+                kategori: "Komputer",
+                namaPengguna: "Tan Wei Ming",
+                lokasi: "Bahagian Pengurusan ICT, Aras 3",
+                model: "Dell OptiPlex 7010 Tower",
+                noAset: "KKM/ICT/2024/PC022",
+                serialNumber: "DL7010-663218C",
+                hostnameIp: "ICT-WEIMING-PC / 10.22.14.105",
+                spesifikasi: "Intel Core i7-13700, 32GB RAM, 1TB NVMe SSD, Dual Monitor 24\""
+            },
+            {
+                kategori: "Pencetak",
+                namaPengguna: "Tan Wei Ming",
+                lokasi: "Bahagian Pengurusan ICT, Aras 3",
+                model: "Brother HL-L2375DW",
+                noAset: "KKM/ICT/2022/P007",
+                serialNumber: "BRT-2375-119044",
+                hostnameIp: "PRN-ICT-LAB / 10.22.14.205",
+                spesifikasi: "Mono Laser Printer, Auto Duplex, Wireless & Wired Network"
+            },
+            {
+                kategori: "Komputer",
+                namaPengguna: "Kavitha a/p Subramaniam",
+                lokasi: "Unit Pentadbiran Am, Aras 1",
+                model: "Acer Veriton X2690G",
+                noAset: "KKM/ADM/2023/PC003",
+                serialNumber: "ACR-VX269-88210",
+                hostnameIp: "ADM-KAVITHA-PC / 10.22.10.24",
+                spesifikasi: "Intel Core i5-12400, 8GB RAM, 512GB SSD, Monitor 23.8\" FHD"
+            },
+            {
+                kategori: "Pencetak",
+                namaPengguna: "Kavitha a/p Subramaniam",
+                lokasi: "Unit Pentadbiran Am, Aras 1",
+                model: "Canon imageCLASS MF264dw",
+                noAset: "KKM/ADM/2023/P002",
+                serialNumber: "CNN-MF264-77419",
+                hostnameIp: "PRN-ADM-KAUNTER / 10.22.10.200",
+                spesifikasi: "3-in-1 Mono Laser (Print, Scan, Copy), Duplex, LAN/Wi-Fi"
+            },
+            {
+                kategori: "Laptop",
+                namaPengguna: "Dayangku Aisyah binti Awang",
+                lokasi: "Bahagian Perancangan Strategik, Aras 4",
+                model: "Dell XPS 13 9315",
+                noAset: "KKM/STR/2024/L025",
+                serialNumber: "DLXPS-9315-3091",
+                hostnameIp: "STR-AISYAH-LT / 10.22.16.77",
+                spesifikasi: "Intel Core i7-1250U, 16GB RAM, 512GB SSD, 13.4\" FHD+, Win 11 Pro"
+            },
+            {
+                kategori: "Komputer",
+                namaPengguna: "Zulkifli bin Omar",
+                lokasi: "Unit Logistik & Stor, Aras Bawah",
+                model: "HP ProOne 440 G9 All-in-One",
+                noAset: "KKM/LOG/2023/PC019",
+                serialNumber: "HP440G9-992014",
+                hostnameIp: "LOG-ZUL-AIO / 10.22.10.90",
+                spesifikasi: "Intel Core i5-12500T, 8GB RAM, 512GB SSD, Skrin 23.8\" AIO"
+            },
+            {
+                kategori: "Pencetak",
+                namaPengguna: "Zulkifli bin Omar",
+                lokasi: "Unit Logistik & Stor, Aras Bawah",
+                model: "HP Color LaserJet Pro MFP M479fdw",
+                noAset: "KKM/LOG/2024/P015",
+                serialNumber: "HPM479-551280",
+                hostnameIp: "PRN-LOG-STOR / 10.22.10.215",
+                spesifikasi: "Color Laser Multifunction, Duplex, Skrin Sentuh, LAN & Wi-Fi"
             }
+        ];
 
-            const menuBtn = document.getElementById('mobileMenuBtn');
-            const mobileMenu = document.getElementById('mobileMenu');
-            const iconOpen = document.getElementById('iconMenuOpen');
-            const iconClose = document.getElementById('iconMenuClose');
-            const navLinks = document.querySelectorAll('.mobile-nav-link');
+        // State Aplikasi
+        let allAssets = [];
+        let filteredAssets = [];
+        let isAdminUnlocked = false;
+        let isAppInitialized = false;
+        let currentPage = 1;
+        let pageSize = 10;
 
-            if (menuBtn && mobileMenu) {
-                menuBtn.addEventListener('click', () => {
-                    const isHidden = mobileMenu.classList.toggle('hidden');
-                    menuBtn.setAttribute('aria-expanded', String(!isHidden));
-                    iconOpen.classList.toggle('hidden', !isHidden);
-                    iconClose.classList.toggle('hidden', isHidden);
-                });
+        // Kunci localStorage
+        const STORAGE_KEY_URL = 'ict_asset_gsheet_url';
+        const STORAGE_KEY_DATA = 'ict_asset_saved_data';
+        const STORAGE_KEY_SOURCE = 'ict_asset_saved_source';
 
-                // Tutup menu secara automatik apabila pautan diklik
-                navLinks.forEach((link) => {
-                    link.addEventListener('click', () => {
-                        mobileMenu.classList.add('hidden');
-                        menuBtn.setAttribute('aria-expanded', 'false');
-                        iconOpen.classList.remove('hidden');
-                        iconClose.classList.add('hidden');
-                    });
-                });
+        // ================= KAWALAN AKSES LAMAN (LOG MASUK) =================
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+
+            if (sessionStorage.getItem(SESSION_ACCESS_KEY) === 'true') {
+                unlockSiteInterface();
+            } else {
+                const input = document.getElementById('sitePasswordInput');
+                if (input) setTimeout(() => input.focus(), 50);
             }
         });
 
-        /**
-         * Menyalin teks ke papan klip (clipboard) dan memaparkan notifikasi toast
-         * @param {string} text - Teks atau pautan untuk disalin
-         * @param {string} successMessage - Mesej kejayaan untuk toast
-         */
-        function copyText(text, successMessage) {
-            try {
-                const tempInput = document.createElement('textarea');
-                tempInput.value = text;
-                tempInput.setAttribute('readonly', '');
-                tempInput.style.position = 'fixed';
-                tempInput.style.left = '-9999px';
-                document.body.appendChild(tempInput);
-                tempInput.select();
-                tempInput.setSelectionRange(0, 99999);
-                const copied = document.execCommand('copy');
-                document.body.removeChild(tempInput);
+        function verifySiteAccess(event) {
+            event.preventDefault();
+            const input = document.getElementById('sitePasswordInput');
+            const entered = input.value.trim();
 
-                if (copied) {
-                    showToast(successMessage || 'Berjaya disalin!', 'success');
-                } else {
-                    showToast('Gagal menyalin teks. Sila salin secara manual.', 'error');
-                }
-            } catch (err) {
-                showToast('Gagal menyalin teks. Sila salin secara manual.', 'error');
+            if (entered === SITE_ACCESS_PASSWORD) {
+                sessionStorage.setItem(SESSION_ACCESS_KEY, 'true');
+                unlockSiteInterface();
+                showToast('Selamat datang ke Sistem Paparan Aset ICT PKB Mukah.', 'success');
+            } else {
+                const errEl = document.getElementById('sitePasswordError');
+                errEl.classList.remove('hidden');
+                input.classList.add('border-red-500', 'focus:ring-red-500', 'focus:border-red-500');
+                input.select();
+                lucide.createIcons();
             }
         }
 
-        /**
-         * Memaparkan notifikasi toast ringkas di penjuru bawah kanan
-         * @param {string} message - Kandungan mesej
-         * @param {'success'|'error'} type - Jenis notifikasi
-         */
+        function unlockSiteInterface() {
+            document.getElementById('siteLoginOverlay').classList.add('hidden');
+            const appWrapper = document.getElementById('appWrapper');
+            appWrapper.classList.remove('hidden');
+            appWrapper.classList.add('flex');
+
+            if (!isAppInitialized) {
+                isAppInitialized = true;
+                initApp();
+            }
+            lucide.createIcons();
+        }
+
+        function logoutSite() {
+            sessionStorage.removeItem(SESSION_ACCESS_KEY);
+            isAdminUnlocked = false;
+            updateAdminLockUI();
+            closeDetailModal();
+            closeSourceModal();
+            closePasswordModal();
+
+            const appWrapper = document.getElementById('appWrapper');
+            appWrapper.classList.add('hidden');
+            appWrapper.classList.remove('flex');
+
+            const input = document.getElementById('sitePasswordInput');
+            input.value = '';
+            input.type = 'password';
+            document.getElementById('sitePasswordEyeIcon').setAttribute('data-lucide', 'eye');
+            hideSitePasswordError();
+
+            document.getElementById('siteLoginOverlay').classList.remove('hidden');
+            lucide.createIcons();
+            setTimeout(() => input.focus(), 50);
+        }
+
+        function toggleSitePasswordVisibility() {
+            const input = document.getElementById('sitePasswordInput');
+            const icon = document.getElementById('sitePasswordEyeIcon');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.setAttribute('data-lucide', 'eye-off');
+            } else {
+                input.type = 'password';
+                icon.setAttribute('data-lucide', 'eye');
+            }
+            lucide.createIcons();
+        }
+
+        function hideSitePasswordError() {
+            document.getElementById('sitePasswordError').classList.add('hidden');
+            document.getElementById('sitePasswordInput').classList.remove('border-red-500', 'focus:ring-red-500', 'focus:border-red-500');
+        }
+
+        // ================= INISIALISASI APLIKASI =================
+        function initApp() {
+            setupDragAndDrop();
+            updateAdminLockUI();
+
+            // 1. Semak jika ada pautan Google Sheets tersimpan atau pautan automatik lalai
+            const savedUrl = localStorage.getItem(STORAGE_KEY_URL) || DEFAULT_SHEET_CSV_URL;
+            if (savedUrl) {
+                document.getElementById('gsheetUrlInput').value = savedUrl;
+                fetchGoogleSheetCsv(savedUrl, true);
+                return;
+            }
+
+            // 2. Semak jika ada data fail dimuat naik tersimpan dalam localStorage
+            const savedDataRaw = localStorage.getItem(STORAGE_KEY_DATA);
+            const savedSourceName = localStorage.getItem(STORAGE_KEY_SOURCE);
+            if (savedDataRaw) {
+                try {
+                    const parsedSaved = JSON.parse(savedDataRaw);
+                    if (Array.isArray(parsedSaved) && parsedSaved.length > 0) {
+                        loadDataset(parsedSaved, savedSourceName || 'Fail Tersimpan', 'amber');
+                        return;
+                    }
+                } catch (e) {
+                    console.error('Ralat membaca data tersimpan:', e);
+                }
+            }
+
+            // 3. Jika tiada, muatkan data contoh terbina
+            loadDataset(SAMPLE_DATA, 'Data Contoh Terbina', 'emerald');
+        }
+
+        // ================= PENGURUSAN DATA =================
+        function loadDataset(data, sourceName, indicatorColor = 'emerald') {
+            allAssets = data;
+            updateDataSourceBadge(sourceName, indicatorColor);
+            populateLocationDropdown();
+            updateSummaryCards();
+            applyFilters();
+        }
+
+        function updateDataSourceBadge(label, color) {
+            const labelEl = document.getElementById('dataSourceLabel');
+            const dotEl = document.getElementById('dataSourceIndicator');
+            labelEl.textContent = `Sumber: ${label}`;
+            
+            dotEl.className = 'inline-block w-2 h-2 rounded-full';
+            if (color === 'blue') dotEl.classList.add('bg-blue-500');
+            else if (color === 'amber') dotEl.classList.add('bg-amber-500');
+            else dotEl.classList.add('bg-emerald-500');
+        }
+
+        function updateSummaryCards() {
+            const total = allAssets.length;
+            const komputer = allAssets.filter(a => a.kategori === 'Komputer').length;
+            const laptop = allAssets.filter(a => a.kategori === 'Laptop').length;
+            const pencetak = allAssets.filter(a => a.kategori === 'Pencetak').length;
+
+            document.getElementById('count-total').textContent = total;
+            document.getElementById('count-komputer').textContent = komputer;
+            document.getElementById('count-laptop').textContent = laptop;
+            document.getElementById('count-pencetak').textContent = pencetak;
+        }
+
+        function populateLocationDropdown() {
+            const select = document.getElementById('locationFilter');
+            const currentVal = select.value;
+            const locations = [...new Set(allAssets.map(a => a.lokasi).filter(Boolean))].sort();
+
+            select.innerHTML = '<option value="Semua">Semua Lokasi</option>';
+            locations.forEach(loc => {
+                const opt = document.createElement('option');
+                opt.value = loc;
+                opt.textContent = loc;
+                select.appendChild(opt);
+            });
+
+            if (locations.includes(currentVal)) {
+                select.value = currentVal;
+            }
+        }
+
+        // ================= PENAPISAN & CARIAN =================
+        function filterByCategoryCard(category) {
+            document.getElementById('categoryFilter').value = category;
+            applyFilters();
+        }
+
+        function updateActiveCardUI(activeCategory) {
+            const cards = ['Semua', 'Komputer', 'Laptop', 'Pencetak'];
+            const borderColors = {
+                'Semua': 'border-blue-500',
+                'Komputer': 'border-indigo-500',
+                'Laptop': 'border-emerald-500',
+                'Pencetak': 'border-amber-500'
+            };
+
+            cards.forEach(cat => {
+                const el = document.getElementById(`card-${cat}`);
+                el.classList.remove('border-blue-500', 'border-indigo-500', 'border-emerald-500', 'border-amber-500', 'border-transparent');
+                if (cat === activeCategory) {
+                    el.classList.add(borderColors[cat]);
+                } else {
+                    el.classList.add('border-transparent');
+                }
+            });
+        }
+
+        function applyFilters() {
+            const searchQuery = document.getElementById('searchInput').value.trim().toLowerCase();
+            const category = document.getElementById('categoryFilter').value;
+            const location = document.getElementById('locationFilter').value;
+
+            const clearBtn = document.getElementById('clearSearchBtn');
+            clearBtn.classList.toggle('hidden', searchQuery.length === 0);
+
+            updateActiveCardUI(category);
+
+            filteredAssets = allAssets.filter(item => {
+                const matchesCategory = category === 'Semua' || item.kategori === category;
+                const matchesLocation = location === 'Semua' || item.lokasi === location;
+                
+                if (!matchesCategory || !matchesLocation) return false;
+                if (!searchQuery) return true;
+
+                return (
+                    (item.namaPengguna || '').toLowerCase().includes(searchQuery) ||
+                    (item.lokasi || '').toLowerCase().includes(searchQuery) ||
+                    (item.model || '').toLowerCase().includes(searchQuery) ||
+                    (item.noAset || '').toLowerCase().includes(searchQuery) ||
+                    (item.serialNumber || '').toLowerCase().includes(searchQuery) ||
+                    (item.hostnameIp || '').toLowerCase().includes(searchQuery) ||
+                    (item.spesifikasi || '').toLowerCase().includes(searchQuery) ||
+                    (item.kategori || '').toLowerCase().includes(searchQuery)
+                );
+            });
+
+            currentPage = 1;
+            renderTable();
+            updateSupervisionBanner(searchQuery);
+        }
+
+        function updateSupervisionBanner(searchQuery) {
+            const banner = document.getElementById('supervisionBanner');
+            const textEl = document.getElementById('supervisionText');
+            const breakdownEl = document.getElementById('supervisionBreakdown');
+
+            if (!searchQuery || filteredAssets.length === 0) {
+                banner.classList.add('hidden');
+                return;
+            }
+
+            const uniqueUsers = [...new Set(filteredAssets.map(a => a.namaPengguna).filter(Boolean))];
+            const rawQuery = document.getElementById('searchInput').value.trim();
+
+            if (uniqueUsers.length === 1) {
+                textEl.innerHTML = `Menunjukkan <strong>${filteredAssets.length} peralatan</strong> di bawah seliaan <strong>${escapeHtml(uniqueUsers[0])}</strong>.`;
+            } else {
+                textEl.innerHTML = `Menunjukkan <strong>${filteredAssets.length} peralatan</strong> sepadan dengan carian "<strong>${escapeHtml(rawQuery)}</strong>" (${uniqueUsers.length} pengguna).`;
+            }
+
+            const cKomp = filteredAssets.filter(a => a.kategori === 'Komputer').length;
+            const cLap = filteredAssets.filter(a => a.kategori === 'Laptop').length;
+            const cPen = filteredAssets.filter(a => a.kategori === 'Pencetak').length;
+
+            let badges = '';
+            if (cKomp > 0) badges += `<span class="px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-800">${cKomp} Komputer</span>`;
+            if (cLap > 0) badges += `<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">${cLap} Laptop</span>`;
+            if (cPen > 0) badges += `<span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">${cPen} Pencetak</span>`;
+
+            breakdownEl.innerHTML = badges;
+            banner.classList.remove('hidden');
+        }
+
+        function clearSearchInput() {
+            document.getElementById('searchInput').value = '';
+            applyFilters();
+            document.getElementById('searchInput').focus();
+        }
+
+        function resetAllFilters() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('categoryFilter').value = 'Semua';
+            document.getElementById('locationFilter').value = 'Semua';
+            applyFilters();
+        }
+
+        // ================= EXPORT EXCEL, EXPORT PDF & CETAK =================
+        function getFilterSummaryText() {
+            const searchQuery = document.getElementById('searchInput').value.trim();
+            const category = document.getElementById('categoryFilter').value;
+            const location = document.getElementById('locationFilter').value;
+            const parts = [];
+
+            if (searchQuery) parts.push(`Carian: "${searchQuery}"`);
+            if (category !== 'Semua') parts.push(`Kategori: ${category}`);
+            if (location !== 'Semua') parts.push(`Lokasi: ${location}`);
+
+            return parts.length > 0 ? parts.join(' | ') : 'Semua Rekod Peralatan';
+        }
+
+        function getTimestampFilename(prefix, ext) {
+            const now = new Date();
+            const pad = n => String(n).padStart(2, '0');
+            const stamp = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}`;
+            return `${prefix}_${stamp}.${ext}`;
+        }
+
+        function exportToExcel() {
+            if (filteredAssets.length === 0) {
+                showToast('Tiada rekod untuk dieksport ke Excel.', 'error');
+                return;
+            }
+
+            const exportRows = filteredAssets.map((item, idx) => ({
+                'Bil.': idx + 1,
+                'Kategori': item.kategori || '-',
+                'Nama Pengguna': item.namaPengguna || '-',
+                'Lokasi': item.lokasi || '-',
+                'Model': item.model || '-',
+                'No. Aset': item.noAset || '-',
+                'Serial Number': item.serialNumber || '-',
+                'Hostname / IP Address': item.hostnameIp || '-',
+                'Spesifikasi Peralatan': item.spesifikasi || '-'
+            }));
+
+            const worksheet = XLSX.utils.json_to_sheet(exportRows);
+            worksheet['!cols'] = [
+                { wch: 6 },
+                { wch: 14 },
+                { wch: 28 },
+                { wch: 30 },
+                { wch: 26 },
+                { wch: 22 },
+                { wch: 20 },
+                { wch: 26 },
+                { wch: 45 }
+            ];
+
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, 'Aset ICT PKB Mukah');
+            XLSX.writeFile(workbook, getTimestampFilename('Aset_ICT_PKB_Mukah', 'xlsx'));
+            showToast(`Berjaya mengeksport ${filteredAssets.length} rekod ke fail Excel.`, 'success');
+        }
+
+        function exportToPDF() {
+            if (filteredAssets.length === 0) {
+                showToast('Tiada rekod untuk dieksport ke PDF.', 'error');
+                return;
+            }
+
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+
+            const dateStr = new Date().toLocaleString('ms-MY', {
+                day: '2-digit', month: '2-digit', year: 'numeric',
+                hour: '2-digit', minute: '2-digit'
+            });
+
+            doc.setFontSize(14);
+            doc.setTextColor(15, 23, 42);
+            doc.text('Sistem Paparan Aset ICT PKB Mukah', 14, 15);
+
+            doc.setFontSize(9);
+            doc.setTextColor(71, 85, 105);
+            doc.text(`Tapisan: ${getFilterSummaryText()}  |  Jumlah Rekod: ${filteredAssets.length}  |  Dijana pada: ${dateStr}`, 14, 21);
+
+            const tableRows = filteredAssets.map((item, idx) => [
+                idx + 1,
+                item.kategori || '-',
+                item.namaPengguna || '-',
+                item.lokasi || '-',
+                item.model || '-',
+                item.noAset || '-',
+                item.serialNumber || '-',
+                item.hostnameIp || '-',
+                item.spesifikasi || '-'
+            ]);
+
+            doc.autoTable({
+                startY: 26,
+                head: [[
+                    'Bil.', 'Kategori', 'Nama Pengguna', 'Lokasi', 'Model',
+                    'No. Aset', 'Serial Number', 'Hostname / IP', 'Spesifikasi Peralatan'
+                ]],
+                body: tableRows,
+                styles: {
+                    fontSize: 7.5,
+                    cellPadding: 2.2,
+                    textColor: [30, 41, 59],
+                    overflow: 'linebreak'
+                },
+                headStyles: {
+                    fillColor: [37, 99, 235],
+                    textColor: 255,
+                    fontStyle: 'bold'
+                },
+                alternateRowStyles: {
+                    fillColor: [248, 250, 252]
+                },
+                columnStyles: {
+                    0: { cellWidth: 10, halign: 'center' },
+                    1: { cellWidth: 18 },
+                    2: { cellWidth: 34 },
+                    3: { cellWidth: 34 },
+                    4: { cellWidth: 30 },
+                    5: { cellWidth: 28 },
+                    6: { cellWidth: 26 },
+                    7: { cellWidth: 30 },
+                    8: { cellWidth: 'auto' }
+                },
+                didDrawPage: function(data) {
+                    const pageCount = doc.internal.getNumberOfPages();
+                    doc.setFontSize(8);
+                    doc.setTextColor(100, 116, 139);
+                    doc.text(
+                        `Halaman ${data.pageNumber} daripada ${pageCount}`,
+                        doc.internal.pageSize.getWidth() - 14,
+                        doc.internal.pageSize.getHeight() - 8,
+                        { align: 'right' }
+                    );
+                }
+            });
+
+            doc.save(getTimestampFilename('Aset_ICT_PKB_Mukah', 'pdf'));
+            showToast(`Berjaya mengeksport ${filteredAssets.length} rekod ke fail PDF.`, 'success');
+        }
+
+        function printFilteredAssets() {
+            if (filteredAssets.length === 0) {
+                showToast('Tiada rekod untuk dicetak.', 'error');
+                return;
+            }
+
+            const dateStr = new Date().toLocaleString('ms-MY', {
+                day: '2-digit', month: '2-digit', year: 'numeric',
+                hour: '2-digit', minute: '2-digit'
+            });
+
+            document.getElementById('printMetaInfo').textContent =
+                `Tapisan: ${getFilterSummaryText()}  |  Jumlah Rekod: ${filteredAssets.length}  |  Tarikh Cetak: ${dateStr}`;
+
+            const printBody = document.getElementById('printTableBody');
+            printBody.innerHTML = filteredAssets.map((item, idx) => `
+                <tr>
+                    <td>${idx + 1}</td>
+                    <td>${escapeHtml(item.kategori)}</td>
+                    <td>${escapeHtml(item.namaPengguna)}</td>
+                    <td>${escapeHtml(item.lokasi)}</td>
+                    <td>${escapeHtml(item.model)}</td>
+                    <td>${escapeHtml(item.noAset)}</td>
+                    <td>${escapeHtml(item.serialNumber)}</td>
+                    <td>${escapeHtml(item.hostnameIp)}</td>
+                    <td>${escapeHtml(item.spesifikasi)}</td>
+                </tr>
+            `).join('');
+
+            window.print();
+        }
+
+        // ================= PAPARAN JADUAL & HALAMAN =================
+        function changePageSize() {
+            const select = document.getElementById('pageSizeSelect');
+            pageSize = parseInt(select.value, 10) || 10;
+            currentPage = 1;
+            renderTable();
+        }
+
+        function goToPage(page) {
+            const totalPages = Math.max(1, Math.ceil(filteredAssets.length / pageSize));
+            if (page < 1 || page > totalPages) return;
+            currentPage = page;
+            renderTable();
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('assetTableBody');
+            const emptyState = document.getElementById('emptyState');
+            const countLabel = document.getElementById('tableResultCount');
+            const paginationControls = document.getElementById('paginationControls');
+
+            const totalFiltered = filteredAssets.length;
+
+            if (totalFiltered === 0) {
+                countLabel.textContent = `Memaparkan 0 daripada ${allAssets.length} rekod`;
+                tbody.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                paginationControls.classList.add('hidden');
+                return;
+            }
+
+            const totalPages = Math.max(1, Math.ceil(totalFiltered / pageSize));
+            if (currentPage > totalPages) currentPage = totalPages;
+
+            const startIndex = (currentPage - 1) * pageSize;
+            const endIndex = Math.min(startIndex + pageSize, totalFiltered);
+            const pageItems = filteredAssets.slice(startIndex, endIndex);
+
+            countLabel.textContent = `Memaparkan ${startIndex + 1}–${endIndex} daripada ${totalFiltered} rekod`;
+
+            emptyState.classList.add('hidden');
+            tbody.innerHTML = pageItems.map((item, idx) => {
+                const actualIndex = startIndex + idx;
+                const badge = getCategoryBadgeHtml(item.kategori);
+                return `
+                    <tr onclick="openDetailModal(${actualIndex})" class="hover:bg-blue-50/60 cursor-pointer transition-colors group">
+                        <td class="py-3.5 px-4 whitespace-nowrap">${badge}</td>
+                        <td class="py-3.5 px-4 font-medium text-slate-900 whitespace-nowrap">${escapeHtml(item.namaPengguna)}</td>
+                        <td class="py-3.5 px-4 text-slate-600 whitespace-nowrap">${escapeHtml(item.lokasi)}</td>
+                        <td class="py-3.5 px-4 text-slate-800 font-medium whitespace-nowrap">${escapeHtml(item.model)}</td>
+                        <td class="py-3.5 px-4 font-mono text-xs text-slate-700 whitespace-nowrap">${escapeHtml(item.noAset)}</td>
+                        <td class="py-3.5 px-4 font-mono text-xs text-slate-600 whitespace-nowrap">${escapeHtml(item.serialNumber)}</td>
+                        <td class="py-3.5 px-4 font-mono text-xs text-blue-700 whitespace-nowrap">${escapeHtml(item.hostnameIp)}</td>
+                        <td class="py-3.5 px-4 text-xs text-slate-600 max-w-xs truncate" title="${escapeHtml(item.spesifikasi)}">${escapeHtml(item.spesifikasi)}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            renderPagination(totalPages);
+            lucide.createIcons();
+        }
+
+        function renderPagination(totalPages) {
+            const paginationControls = document.getElementById('paginationControls');
+            const infoEl = document.getElementById('paginationInfo');
+            const buttonsEl = document.getElementById('paginationButtons');
+
+            paginationControls.classList.remove('hidden');
+            infoEl.textContent = `Halaman ${currentPage} daripada ${totalPages}`;
+
+            let html = '';
+
+            const prevDisabled = currentPage === 1;
+            html += `
+                <button onclick="goToPage(${currentPage - 1})" ${prevDisabled ? 'disabled' : ''} class="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors ${prevDisabled ? 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'}">
+                    <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
+                    <span>Sebelumnya</span>
+                </button>
+            `;
+
+            const pagesToShow = [];
+            for (let i = 1; i <= totalPages; i++) {
+                if (i === 1 || i === totalPages || (i >= currentPage - 1 && i <= currentPage + 1)) {
+                    pagesToShow.push(i);
+                } else if (pagesToShow[pagesToShow.length - 1] !== '...') {
+                    pagesToShow.push('...');
+                }
+            }
+
+            pagesToShow.forEach(p => {
+                if (p === '...') {
+                    html += `<span class="px-2 py-1 text-xs text-slate-400">...</span>`;
+                } else {
+                    const isActive = p === currentPage;
+                    html += `
+                        <button onclick="goToPage(${p})" class="min-w-[32px] px-2.5 py-1.5 text-xs font-semibold rounded-lg border transition-colors ${isActive ? 'bg-blue-600 text-white border-blue-600 shadow-sm' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'}">
+                            ${p}
+                        </button>
+                    `;
+                }
+            });
+
+            const nextDisabled = currentPage === totalPages;
+            html += `
+                <button onclick="goToPage(${currentPage + 1})" ${nextDisabled ? 'disabled' : ''} class="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors ${nextDisabled ? 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'}">
+                    <span>Seterusnya</span>
+                    <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                </button>
+            `;
+
+            buttonsEl.innerHTML = html;
+        }
+
+        function getCategoryBadgeHtml(kategori) {
+            if (kategori === 'Komputer') {
+                return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                    <i data-lucide="monitor" class="w-3.5 h-3.5"></i> Komputer
+                </span>`;
+            }
+            if (kategori === 'Laptop') {
+                return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    <i data-lucide="laptop" class="w-3.5 h-3.5"></i> Laptop
+                </span>`;
+            }
+            if (kategori === 'Pencetak') {
+                return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+                    <i data-lucide="printer" class="w-3.5 h-3.5"></i> Pencetak
+                </span>`;
+            }
+            return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200">
+                ${escapeHtml(kategori)}
+            </span>`;
+        }
+
+        // ================= MODAL BUTIRAN PERALATAN =================
+        function openDetailModal(index) {
+            const item = filteredAssets[index];
+            if (!item) return;
+
+            document.getElementById('detailModalTitle').textContent = item.model || '-';
+            document.getElementById('modalUser').textContent = item.namaPengguna || '-';
+            document.getElementById('modalLocation').textContent = item.lokasi || '-';
+            document.getElementById('modalAssetNo').textContent = item.noAset || '-';
+            document.getElementById('modalSerial').textContent = item.serialNumber || '-';
+            document.getElementById('modalHostIp').textContent = item.hostnameIp || '-';
+            document.getElementById('modalSpecs').textContent = item.spesifikasi || '-';
+
+            const badgeEl = document.getElementById('modalCategoryBadge');
+            const iconBox = document.getElementById('modalCategoryIcon');
+            badgeEl.textContent = item.kategori || 'Lain-lain';
+
+            if (item.kategori === 'Komputer') {
+                badgeEl.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800';
+                iconBox.className = 'p-2.5 rounded-xl bg-indigo-50 text-indigo-600';
+                iconBox.innerHTML = '<i data-lucide="monitor" class="w-6 h-6"></i>';
+            } else if (item.kategori === 'Laptop') {
+                badgeEl.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800';
+                iconBox.className = 'p-2.5 rounded-xl bg-emerald-50 text-emerald-600';
+                iconBox.innerHTML = '<i data-lucide="laptop" class="w-6 h-6"></i>';
+            } else {
+                badgeEl.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800';
+                iconBox.className = 'p-2.5 rounded-xl bg-amber-50 text-amber-600';
+                iconBox.innerHTML = '<i data-lucide="printer" class="w-6 h-6"></i>';
+            }
+
+            const filterUserBtn = document.getElementById('modalFilterUserBtn');
+            filterUserBtn.onclick = () => {
+                document.getElementById('searchInput').value = item.namaPengguna || '';
+                document.getElementById('categoryFilter').value = 'Semua';
+                document.getElementById('locationFilter').value = 'Semua';
+                applyFilters();
+                closeDetailModal();
+            };
+
+            document.getElementById('detailModal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeDetailModal() {
+            document.getElementById('detailModal').classList.add('hidden');
+        }
+
+        function copyField(elementId, label) {
+            const text = document.getElementById(elementId).textContent;
+            if (!text || text === '-') return;
+
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast(`${label} berjaya disalin!`, 'success');
+            } catch (err) {
+                showToast(`Gagal menyalin ${label}.`, 'error');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        // ================= PENGESAHAN KATA LALUAN PENTADBIR =================
+        function requestSourceAccess() {
+            if (isAdminUnlocked) {
+                openSourceModal();
+            } else {
+                openPasswordModal();
+            }
+        }
+
+        function openPasswordModal() {
+            const input = document.getElementById('adminPasswordInput');
+            input.value = '';
+            input.type = 'password';
+            document.getElementById('passwordEyeIcon').setAttribute('data-lucide', 'eye');
+            hidePasswordError();
+            document.getElementById('passwordModal').classList.remove('hidden');
+            lucide.createIcons();
+            setTimeout(() => input.focus(), 50);
+        }
+
+        function closePasswordModal() {
+            document.getElementById('passwordModal').classList.add('hidden');
+        }
+
+        function togglePasswordVisibility() {
+            const input = document.getElementById('adminPasswordInput');
+            const icon = document.getElementById('passwordEyeIcon');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.setAttribute('data-lucide', 'eye-off');
+            } else {
+                input.type = 'password';
+                icon.setAttribute('data-lucide', 'eye');
+            }
+            lucide.createIcons();
+        }
+
+        function hidePasswordError() {
+            document.getElementById('passwordErrorMsg').classList.add('hidden');
+            document.getElementById('adminPasswordInput').classList.remove('border-red-500', 'focus:ring-red-500', 'focus:border-red-500');
+        }
+
+        function verifyPassword(event) {
+            event.preventDefault();
+            const input = document.getElementById('adminPasswordInput');
+            const enteredPassword = input.value;
+
+            if (enteredPassword === ADMIN_PASSWORD) {
+                isAdminUnlocked = true;
+                updateAdminLockUI();
+                closePasswordModal();
+                openSourceModal();
+                showToast('Akses pentadbir berjaya dibuka.', 'success');
+            } else {
+                const errEl = document.getElementById('passwordErrorMsg');
+                errEl.classList.remove('hidden');
+                input.classList.add('border-red-500', 'focus:ring-red-500', 'focus:border-red-500');
+                input.select();
+                lucide.createIcons();
+            }
+        }
+
+        function lockAdminSession() {
+            isAdminUnlocked = false;
+            updateAdminLockUI();
+            closeSourceModal();
+            showToast('Akses Sumber Data telah dikunci semula.', 'success');
+        }
+
+        function updateAdminLockUI() {
+            const sourceBtnIcon = document.getElementById('sourceBtnIcon');
+            const lockHeaderBtn = document.getElementById('lockSessionHeaderBtn');
+
+            if (isAdminUnlocked) {
+                sourceBtnIcon.setAttribute('data-lucide', 'database');
+                lockHeaderBtn.classList.remove('hidden');
+            } else {
+                sourceBtnIcon.setAttribute('data-lucide', 'lock');
+                lockHeaderBtn.classList.add('hidden');
+            }
+            lucide.createIcons();
+        }
+
+        // ================= MODAL SUMBER DATA / SPREADSHEET =================
+        function openSourceModal() {
+            document.getElementById('sourceModal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeSourceModal() {
+            document.getElementById('sourceModal').classList.add('hidden');
+        }
+
+        function switchSourceTab(tab) {
+            const btnG = document.getElementById('tabBtnGsheets');
+            const btnU = document.getElementById('tabBtnUpload');
+            const contentG = document.getElementById('tabContentGsheets');
+            const contentU = document.getElementById('tabContentUpload');
+
+            if (tab === 'gsheets') {
+                btnG.className = 'flex-1 py-2 px-3 text-sm font-medium rounded-lg bg-white text-blue-600 shadow-sm transition-all';
+                btnU.className = 'flex-1 py-2 px-3 text-sm font-medium rounded-lg text-slate-600 hover:text-slate-900 transition-all';
+                contentG.classList.remove('hidden');
+                contentU.classList.add('hidden');
+            } else {
+                btnU.className = 'flex-1 py-2 px-3 text-sm font-medium rounded-lg bg-white text-blue-600 shadow-sm transition-all';
+                btnG.className = 'flex-1 py-2 px-3 text-sm font-medium rounded-lg text-slate-600 hover:text-slate-900 transition-all';
+                contentU.classList.remove('hidden');
+                contentG.classList.add('hidden');
+            }
+        }
+
+        function loadFromGoogleSheets() {
+            const url = document.getElementById('gsheetUrlInput').value.trim();
+            if (!url) {
+                showToast('Sila masukkan pautan CSV Google Sheets terlebih dahulu.', 'error');
+                return;
+            }
+            fetchGoogleSheetCsv(url, false);
+        }
+
+        async function fetchGoogleSheetCsv(url, isAutoLoad = false) {
+            const btn = document.getElementById('loadGsheetBtn');
+            const originalHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> <span>Memuatkan data...</span>`;
+            lucide.createIcons();
+
+            try {
+                const response = await fetch(url);
+                if (!response.ok) throw new Error('Gagal mencapai pautan CSV. Pastikan helaian telah diterbitkan ke web.');
+                const csvText = await response.text();
+                
+                const workbook = XLSX.read(csvText, { type: 'string' });
+                const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                const rawRows = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
+
+                const parsedData = mapSpreadsheetRows(rawRows);
+                if (parsedData.length === 0) {
+                    throw new Error('Tiada rekod sah ditemui dalam fail CSV tersebut.');
+                }
+
+                localStorage.setItem(STORAGE_KEY_URL, url);
+                try {
+                    localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(parsedData));
+                    localStorage.setItem(STORAGE_KEY_SOURCE, 'Google Sheets (Langsung)');
+                } catch (storageErr) {
+                    console.warn('Tidak dapat menyimpan cache ke localStorage:', storageErr);
+                }
+                loadDataset(parsedData, 'Google Sheets (Langsung)', 'blue');
+                if (!isAutoLoad) {
+                    closeSourceModal();
+                    showToast(`Berjaya memuatkan ${parsedData.length} rekod dari Google Sheets!`, 'success');
+                }
+            } catch (error) {
+                console.error(error);
+                if (isAutoLoad) {
+                    loadDataset(SAMPLE_DATA, 'Data Contoh Terbina', 'emerald');
+                    showToast('Gagal memuatkan Google Sheets tersimpan. Memaparkan data contoh.', 'error');
+                } else {
+                    showToast(error.message || 'Ralat semasa memuatkan Google Sheets.', 'error');
+                }
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalHtml;
+                lucide.createIcons();
+            }
+        }
+
+        function setupDragAndDrop() {
+            const dropZone = document.getElementById('dropZone');
+            ['dragenter', 'dragover'].forEach(evt => {
+                dropZone.addEventListener(evt, e => {
+                    e.preventDefault();
+                    dropZone.classList.add('border-blue-500', 'bg-blue-50');
+                });
+            });
+            ['dragleave', 'drop'].forEach(evt => {
+                dropZone.addEventListener(evt, e => {
+                    e.preventDefault();
+                    dropZone.classList.remove('border-blue-500', 'bg-blue-50');
+                });
+            });
+            dropZone.addEventListener('drop', e => {
+                const files = e.dataTransfer.files;
+                if (files.length > 0) processUploadedFile(files[0]);
+            });
+        }
+
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (file) processUploadedFile(file);
+            event.target.value = '';
+        }
+
+        function processUploadedFile(file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                    const rawRows = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
+                    const parsedData = mapSpreadsheetRows(rawRows);
+
+                    if (parsedData.length === 0) {
+                        showToast('Tiada rekod sah ditemui dalam fail yang dimuat naik.', 'error');
+                        return;
+                    }
+
+                    const sourceLabel = `Fail: ${file.name}`;
+                    localStorage.removeItem(STORAGE_KEY_URL);
+                    try {
+                        localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(parsedData));
+                        localStorage.setItem(STORAGE_KEY_SOURCE, sourceLabel);
+                    } catch (storageErr) {
+                        console.warn('Tidak dapat menyimpan data fail ke localStorage:', storageErr);
+                    }
+
+                    loadDataset(parsedData, sourceLabel, 'amber');
+                    closeSourceModal();
+                    showToast(`Berjaya mengimport ${parsedData.length} rekod daripada ${file.name}!`, 'success');
+                } catch (err) {
+                    console.error(err);
+                    showToast('Gagal membaca fail. Pastikan format adalah .xlsx, .xls, atau .csv.', 'error');
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        function mapSpreadsheetRows(rows) {
+            const findVal = (row, possibleKeys) => {
+                const rowKeys = Object.keys(row);
+                for (const pKey of possibleKeys) {
+                    const found = rowKeys.find(k => k.trim().toLowerCase() === pKey.toLowerCase());
+                    if (found && String(row[found]).trim() !== '') {
+                        return String(row[found]).trim();
+                    }
+                }
+                for (const pKey of possibleKeys) {
+                    const found = rowKeys.find(k => k.trim().toLowerCase().includes(pKey.toLowerCase()));
+                    if (found && String(row[found]).trim() !== '') {
+                        return String(row[found]).trim();
+                    }
+                }
+                return '';
+            };
+
+            return rows.map(row => {
+                let kategori = findVal(row, ['kategori', 'jenis', 'category', 'type', 'jenis peralatan']);
+                const namaPengguna = findVal(row, ['nama pengguna', 'pengguna', 'nama', 'user', 'pemilik', 'seliaan']);
+                const lokasi = findVal(row, ['lokasi', 'bahagian', 'unit', 'location', 'tempat']);
+                const model = findVal(row, ['model', 'jenama', 'brand', 'peralatan']);
+                const noAset = findVal(row, ['no aset', 'no. aset', 'nombor aset', 'asset no', 'no siri aset']);
+                const serialNumber = findVal(row, ['serial number', 'no siri', 'no. siri', 'serial', 'sn', 's/n']);
+                
+                let hostnameIp = findVal(row, ['hostname/ip address', 'hostname / ip address', 'hostname/ip', 'ip/hostname']);
+                if (!hostnameIp) {
+                    const host = findVal(row, ['hostname', 'host name', 'nama komputer']);
+                    const ip = findVal(row, ['ip address', 'ip', 'alamat ip']);
+                    hostnameIp = [host, ip].filter(Boolean).join(' / ');
+                }
+
+                const spesifikasi = findVal(row, ['spesifikasi peralatan', 'spesifikasi', 'specs', 'specification', 'butiran']);
+
+                kategori = normalizeCategory(kategori, model, spesifikasi);
+
+                return {
+                    kategori,
+                    namaPengguna,
+                    lokasi,
+                    model,
+                    noAset,
+                    serialNumber,
+                    hostnameIp,
+                    spesifikasi
+                };
+            }).filter(item => item.namaPengguna || item.model || item.noAset);
+        }
+
+        function normalizeCategory(rawCat, model, specs) {
+            const combined = `${rawCat} ${model} ${specs}`.toLowerCase();
+            const catLower = (rawCat || '').toLowerCase();
+
+            if (catLower.includes('laptop') || catLower.includes('riba') || catLower.includes('notebook')) return 'Laptop';
+            if (catLower.includes('pencetak') || catLower.includes('printer') || catLower.includes('cetak')) return 'Pencetak';
+            if (catLower.includes('komputer') || catLower.includes('desktop') || catLower.includes('pc')) return 'Komputer';
+
+            if (/(laptop|notebook|thinkpad|latitude|elitebook|probook|xps|macbook|zenbook|vivobook)/i.test(combined)) {
+                return 'Laptop';
+            }
+            if (/(printer|pencetak|laserjet|ecotank|imageclass|deskjet|officejet|brother hl|epson l|canon mf|mfp)/i.test(combined)) {
+                return 'Pencetak';
+            }
+            return 'Komputer';
+        }
+
+        function downloadCsvTemplate() {
+            const headers = [
+                "Kategori",
+                "Nama Pengguna",
+                "Lokasi",
+                "Model",
+                "No Aset",
+                "Serial Number",
+                "Hostname/IP Address",
+                "Spesifikasi Peralatan"
+            ];
+            const sampleRow = [
+                "Laptop",
+                "Ahmad bin Ismail",
+                "Bahagian ICT, Aras 3",
+                "Dell Latitude 5430",
+                "KKM/ICT/2024/L001",
+                "DL5430-892341A",
+                "ICT-AHMAD-LT / 10.22.14.101",
+                "Intel Core i7, 16GB RAM, 512GB SSD, Windows 11 Pro"
+            ];
+
+            const csvContent = [
+                headers.join(','),
+                sampleRow.map(v => `"${v}"`).join(',')
+            ].join('\n');
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'templat_aset_ict.csv';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('Templat CSV berjaya dimuat turun.', 'success');
+        }
+
+        function resetToSampleData() {
+            localStorage.removeItem(STORAGE_KEY_URL);
+            localStorage.removeItem(STORAGE_KEY_DATA);
+            localStorage.removeItem(STORAGE_KEY_SOURCE);
+            document.getElementById('gsheetUrlInput').value = '';
+            loadDataset(SAMPLE_DATA, 'Data Contoh Terbina', 'emerald');
+            closeSourceModal();
+            showToast('Data telah ditetapkan semula kepada data contoh.', 'success');
+        }
+
+        // ================= UTILITI =================
+        function escapeHtml(text) {
+            if (text === null || text === undefined) return '';
+            return String(text)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
         function showToast(message, type = 'success') {
             const container = document.getElementById('toastContainer');
-            if (!container) return;
-
             const toast = document.createElement('div');
-            const bgClass = type === 'error' ? 'bg-rose-600' : 'bg-korporat';
-            const iconSvg = type === 'error'
-                ? '<svg class="w-4 h-4 text-rose-200 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/></svg>'
-                : '<svg class="w-4 h-4 text-emerald-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>';
+            
+            const bgClass = type === 'error' ? 'bg-red-600' : 'bg-slate-900';
+            const iconName = type === 'error' ? 'alert-circle' : 'check-circle-2';
 
-            toast.className = `${bgClass} text-white px-4 py-3 rounded-xl shadow-xl border border-white/15 text-xs sm:text-sm font-medium flex items-center gap-2.5 max-w-sm pointer-events-auto toast-enter`;
-            toast.innerHTML = `${iconSvg}<span>${escapeHTML(message)}</span>`;
+            toast.className = `${bgClass} text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 text-sm font-medium transform transition-all duration-300 translate-y-2 opacity-0 pointer-events-auto max-w-sm`;
+            toast.innerHTML = `<i data-lucide="${iconName}" class="w-4 h-4 shrink-0"></i><span>${escapeHtml(message)}</span>`;
 
             container.appendChild(toast);
+            lucide.createIcons();
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
 
             setTimeout(() => {
-                toast.style.opacity = '0';
-                toast.style.transition = 'opacity 0.3s ease';
+                toast.classList.add('translate-y-2', 'opacity-0');
                 setTimeout(() => toast.remove(), 300);
-            }, 3000);
+            }, 3500);
         }
 
-        /**
-         * Melindungi teks daripada XSS sebelum dimasukkan ke dalam DOM
-         * @param {string} str
-         * @returns {string}
-         */
-        function escapeHTML(str) {
-            return String(str)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#039;');
-        }
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') {
+                closeDetailModal();
+                closeSourceModal();
+                closePasswordModal();
+            }
+        });
     </script>
 </body>
 </html>
