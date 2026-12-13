@@ -594,6 +594,12 @@
     <!-- SKRIP JAVASCRIPT (MENU & SALIN PAUTAN/E-MEL)                        -->
     <!-- =================================================================== -->
     <script>
+        // Sekat menu konteks klik kanan pada laman ini.
+        // Nota: Ini hanya sekatan antaramuka, bukan kawalan keselamatan kod sumber.
+        document.addEventListener('contextmenu', (event) => {
+            event.preventDefault();
+        });
+
         /**
          * Inisialisasi menu navigasi mudah alih apabila DOM sedia
          */
