@@ -699,10 +699,45 @@
          * KONFIGURASI KATA LALUAN & PAUTAN GOOGLE SHEETS
          * ============================================================================
          */
-        const SITE_ACCESS_PASSWORD = "pkbmukahict";
+        // Kata laluan disimpan sebagai hash PBKDF2-SHA256 bersalt, bukan teks biasa.
+        // Nota: ini mengurangkan pendedahan kata laluan asal tetapi BUKAN pengganti
+        // pengesahan di server. Laman statik masih boleh diperiksa atau dipintas.
+        const PASSWORD_HASH_ITERATIONS = 310000;
+        const SITE_ACCESS_PASSWORD_HASH = Object.freeze({
+            salt: "JZ+Td4H1LLkym2dT5w++rw==",
+            hash: "7d2IS+q4l/jLN2AAo5g7iva0lUqb83i39NQgGGEU6AU="
+        });
+        const ADMIN_PASSWORD_HASH = Object.freeze({
+            salt: "Vr43Nl6D6yMiAZ05xWRXFg==",
+            hash: "X76AzW1d659lP09KR0OJ7w6qaGZO45w6haOj6PWZ5CM="
+        });
         const SESSION_ACCESS_KEY = "ict_pkb_site_unlocked";
 
-        const ADMIN_PASSWORD = "adminpkbmukahict";
+        async function verifyPasswordHash(password, credentials) {
+            if (!window.isSecureContext || !window.crypto || !window.crypto.subtle) {
+                throw new Error('Pengesahan hash memerlukan sambungan HTTPS atau localhost.');
+            }
+
+            const saltBytes = Uint8Array.from(atob(credentials.salt), ch => ch.charCodeAt(0));
+            const expectedBytes = Uint8Array.from(atob(credentials.hash), ch => ch.charCodeAt(0));
+            const key = await window.crypto.subtle.importKey(
+                'raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']
+            );
+            const derivedBits = await window.crypto.subtle.deriveBits({
+                name: 'PBKDF2',
+                salt: saltBytes,
+                iterations: PASSWORD_HASH_ITERATIONS,
+                hash: 'SHA-256'
+            }, key, 256);
+            const actualBytes = new Uint8Array(derivedBits);
+
+            if (actualBytes.length !== expectedBytes.length) return false;
+            let difference = 0;
+            for (let i = 0; i < actualBytes.length; i++) {
+                difference |= actualBytes[i] ^ expectedBytes[i];
+            }
+            return difference === 0;
+        }
 
         const DEFAULT_SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQz6cJDLnrtnb_AQ-6qsCO6urpo8Gwpfcke3MUJdOhHSBBADkoYihKBFFHIq6RSyg/pub?gid=1451312626&single=true&output=csv";
 
@@ -877,21 +912,26 @@
             }
         });
 
-        function verifySiteAccess(event) {
+        async function verifySiteAccess(event) {
             event.preventDefault();
             const input = document.getElementById('sitePasswordInput');
             const entered = input.value.trim();
 
-            if (entered === SITE_ACCESS_PASSWORD) {
-                sessionStorage.setItem(SESSION_ACCESS_KEY, 'true');
-                unlockSiteInterface();
-                showToast('Selamat datang ke Sistem Paparan Aset ICT PKB Mukah.', 'success');
-            } else {
-                const errEl = document.getElementById('sitePasswordError');
-                errEl.classList.remove('hidden');
-                input.classList.add('border-red-500', 'focus:ring-red-500', 'focus:border-red-500');
-                input.select();
-                lucide.createIcons();
+            try {
+                if (await verifyPasswordHash(entered, SITE_ACCESS_PASSWORD_HASH)) {
+                    sessionStorage.setItem(SESSION_ACCESS_KEY, 'true');
+                    unlockSiteInterface();
+                    showToast('Selamat datang ke Sistem Paparan Aset ICT PKB Mukah.', 'success');
+                } else {
+                    const errEl = document.getElementById('sitePasswordError');
+                    errEl.classList.remove('hidden');
+                    input.classList.add('border-red-500', 'focus:ring-red-500', 'focus:border-red-500');
+                    input.select();
+                    lucide.createIcons();
+                }
+            } catch (error) {
+                console.error('Ralat pengesahan akses laman:', error);
+                showToast('Pengesahan memerlukan sambungan HTTPS. Sila hubungi Unit ICT.', 'error');
             }
         }
 
@@ -1552,23 +1592,28 @@
             document.getElementById('adminPasswordInput').classList.remove('border-red-500', 'focus:ring-red-500', 'focus:border-red-500');
         }
 
-        function verifyPassword(event) {
+        async function verifyPassword(event) {
             event.preventDefault();
             const input = document.getElementById('adminPasswordInput');
             const enteredPassword = input.value;
 
-            if (enteredPassword === ADMIN_PASSWORD) {
-                isAdminUnlocked = true;
-                updateAdminLockUI();
-                closePasswordModal();
-                openSourceModal();
-                showToast('Akses pentadbir berjaya dibuka.', 'success');
-            } else {
-                const errEl = document.getElementById('passwordErrorMsg');
-                errEl.classList.remove('hidden');
-                input.classList.add('border-red-500', 'focus:ring-red-500', 'focus:border-red-500');
-                input.select();
-                lucide.createIcons();
+            try {
+                if (await verifyPasswordHash(enteredPassword, ADMIN_PASSWORD_HASH)) {
+                    isAdminUnlocked = true;
+                    updateAdminLockUI();
+                    closePasswordModal();
+                    openSourceModal();
+                    showToast('Akses pentadbir berjaya dibuka.', 'success');
+                } else {
+                    const errEl = document.getElementById('passwordErrorMsg');
+                    errEl.classList.remove('hidden');
+                    input.classList.add('border-red-500', 'focus:ring-red-500', 'focus:border-red-500');
+                    input.select();
+                    lucide.createIcons();
+                }
+            } catch (error) {
+                console.error('Ralat pengesahan pentadbir:', error);
+                showToast('Pengesahan memerlukan sambungan HTTPS. Sila hubungi Unit ICT.', 'error');
             }
         }
 
@@ -1889,6 +1934,12 @@
                 setTimeout(() => toast.remove(), 300);
             }, 3500);
         }
+
+        // Nyahaktifkan menu konteks klik kanan pada seluruh halaman.
+        // Ini hanya sekatan UI dan bukan kawalan keselamatan sebenar.
+        document.addEventListener('contextmenu', event => {
+            event.preventDefault();
+        });
 
         document.addEventListener('keydown', e => {
             if (e.key === 'Escape') {
