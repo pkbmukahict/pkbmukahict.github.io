@@ -19,6 +19,9 @@
     <!-- SheetJS (XLSX) CDN untuk membaca & mengeksport fail Excel (.xlsx, .xls) dan CSV -->
     <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
 
+    <!-- Supabase JavaScript SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
     <!-- jsPDF & AutoTable CDN untuk Export PDF -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
@@ -102,31 +105,20 @@
             </div>
 
             <form onsubmit="verifySiteAccess(event)" class="p-6 sm:p-7 space-y-5">
-                <div>
-                    <label for="sitePasswordInput" class="block text-sm font-semibold text-slate-700 mb-1.5">
-                        Kata Laluan Akses
-                    </label>
-                    <div class="relative">
-                        <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                            <i data-lucide="key-round" class="w-4 h-4"></i>
-                        </div>
-                        <input
-                            type="password"
-                            id="sitePasswordInput"
-                            autocomplete="current-password"
-                            placeholder="Masukkan kata laluan untuk masuk..."
-                            oninput="hideSitePasswordError()"
-                            class="block w-full pl-10 pr-10 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:bg-white transition-colors"
-                            required
-                        >
-                        <button type="button" onclick="toggleSitePasswordVisibility()" class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600" title="Tunjuk / Sembunyi Kata Laluan">
-                            <i id="sitePasswordEyeIcon" data-lucide="eye" class="w-4 h-4"></i>
-                        </button>
+                <div class="space-y-3">
+                    <div>
+                        <label for="siteEmailInput" class="block text-sm font-semibold text-slate-700 mb-1.5">E-mel akaun</label>
+                        <input type="email" id="siteEmailInput" autocomplete="username" placeholder="nama@organisasi.gov.my" oninput="hideSitePasswordError()" class="block w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:bg-white transition-colors" required>
                     </div>
-                    <p id="sitePasswordError" class="hidden mt-2 text-xs font-medium text-red-600 flex items-center gap-1.5">
-                        <i data-lucide="alert-circle" class="w-3.5 h-3.5 shrink-0"></i>
-                        <span>Kata laluan tidak sah. Sila cuba lagi.</span>
-                    </p>
+                    <div>
+                        <label for="sitePasswordInput" class="block text-sm font-semibold text-slate-700 mb-1.5">Kata laluan</label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400"><i data-lucide="key-round" class="w-4 h-4"></i></div>
+                            <input type="password" id="sitePasswordInput" autocomplete="current-password" placeholder="Masukkan kata laluan akaun..." oninput="hideSitePasswordError()" class="block w-full pl-10 pr-10 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:bg-white transition-colors" required>
+                            <button type="button" onclick="toggleSitePasswordVisibility()" class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600" title="Tunjuk / Sembunyi Kata Laluan"><i id="sitePasswordEyeIcon" data-lucide="eye" class="w-4 h-4"></i></button>
+                        </div>
+                    </div>
+                    <p id="sitePasswordError" class="hidden mt-2 text-xs font-medium text-red-600 flex items-center gap-1.5"><i data-lucide="alert-circle" class="w-3.5 h-3.5 shrink-0"></i><span>E-mel atau kata laluan tidak sah, atau akaun belum disediakan.</span></p>
                 </div>
 
                 <button type="submit" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-xl transition-colors shadow-sm">
@@ -135,7 +127,7 @@
                 </button>
 
                 <p class="text-[11px] text-center text-slate-400">
-                    Sila hubungi Unit ICT PKB Mukah sekiranya anda memerlukan kata laluan akses.
+                    Akses menggunakan akaun Supabase yang telah didaftarkan oleh pentadbir sistem.
                 </p>
             </form>
         </div>
@@ -643,7 +635,7 @@
                         </div>
                         <div>
                             <h3 id="passwordModalTitle" class="text-base font-bold text-slate-900">Pengesahan Pentadbir</h3>
-                            <p class="text-xs text-slate-500">Akses terhad untuk mengurus data spreadsheet</p>
+                            <p class="text-xs text-slate-500">Akses pengurusan data Supabase (akaun berperanan admin)</p>
                         </div>
                     </div>
                     <button onclick="closePasswordModal()" class="p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-lg transition-colors">
@@ -652,28 +644,13 @@
                 </div>
 
                 <form onsubmit="verifyPassword(event)" class="mt-5 space-y-4">
-                    <div>
-                        <label for="adminPasswordInput" class="block text-sm font-medium text-slate-700 mb-1.5">
-                            Masukkan Kata Laluan
-                        </label>
-                        <div class="relative">
-                            <input
-                                type="password"
-                                id="adminPasswordInput"
-                                autocomplete="off"
-                                placeholder="Masukkan kata laluan pentadbir..."
-                                oninput="hidePasswordError()"
-                                class="block w-full pl-3.5 pr-10 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:bg-white transition-colors"
-                            >
-                            <button type="button" onclick="togglePasswordVisibility()" class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600" title="Tunjuk / Sembunyi Kata Laluan">
-                                <i id="passwordEyeIcon" data-lucide="eye" class="w-4 h-4"></i>
-                            </button>
-                        </div>
-                        <p id="passwordErrorMsg" class="hidden mt-2 text-xs font-medium text-red-600 flex items-center gap-1.5">
-                            <i data-lucide="alert-circle" class="w-3.5 h-3.5 shrink-0"></i>
-                            <span>Kata laluan salah. Sila cuba lagi.</span>
-                        </p>
+                    <div class="rounded-xl bg-blue-50 border border-blue-100 p-3 text-sm text-blue-900">
+                        Sistem akan menyemak peranan akaun Supabase yang sedang log masuk. Hanya akaun dengan peranan <strong>admin</strong> boleh mengimport data.
                     </div>
+                    <p id="passwordErrorMsg" class="hidden mt-2 text-xs font-medium text-red-600 flex items-center gap-1.5">
+                        <i data-lucide="alert-circle" class="w-3.5 h-3.5 shrink-0"></i>
+                        <span>Akaun ini belum diberikan peranan admin.</span>
+                    </p>
 
                     <div class="flex items-center justify-end gap-2 pt-2">
                         <button type="button" onclick="closePasswordModal()" class="px-4 py-2 text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors">
@@ -681,7 +658,7 @@
                         </button>
                         <button type="submit" class="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-xl transition-colors shadow-sm">
                             <i data-lucide="unlock" class="w-4 h-4"></i>
-                            <span>Buka Kunci</span>
+                            <span>Semak Peranan Admin</span>
                         </button>
                     </div>
                 </form>
@@ -695,51 +672,25 @@
     <!-- ================= JAVASCRIPT UTAMA ================= -->
     <script>
         /**
-         * ============================================================================
-         * KONFIGURASI KATA LALUAN & PAUTAN GOOGLE SHEETS
-         * ============================================================================
+         * KONFIGURASI SUPABASE
+         * Publishable key boleh berada di bahagian klien. Jangan masukkan service_role/secret key.
          */
-        // Kata laluan disimpan sebagai hash PBKDF2-SHA256 bersalt, bukan teks biasa.
-        // Nota: ini mengurangkan pendedahan kata laluan asal tetapi BUKAN pengganti
-        // pengesahan di server. Laman statik masih boleh diperiksa atau dipintas.
-        const PASSWORD_HASH_ITERATIONS = 310000;
-        const SITE_ACCESS_PASSWORD_HASH = Object.freeze({
-            salt: "JZ+Td4H1LLkym2dT5w++rw==",
-            hash: "7d2IS+q4l/jLN2AAo5g7iva0lUqb83i39NQgGGEU6AU="
-        });
-        const ADMIN_PASSWORD_HASH = Object.freeze({
-            salt: "Vr43Nl6D6yMiAZ05xWRXFg==",
-            hash: "X76AzW1d659lP09KR0OJ7w6qaGZO45w6haOj6PWZ5CM="
-        });
+        const SUPABASE_URL = "https://lddwqnmzywsyoadbvpor.supabase.co";
+        const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_aQlMr6KiAK7WjRljjchcUA_j5oUBfil";
+        const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
         const SESSION_ACCESS_KEY = "ict_pkb_site_unlocked";
 
-        async function verifyPasswordHash(password, credentials) {
-            if (!window.isSecureContext || !window.crypto || !window.crypto.subtle) {
-                throw new Error('Pengesahan hash memerlukan sambungan HTTPS atau localhost.');
-            }
-
-            const saltBytes = Uint8Array.from(atob(credentials.salt), ch => ch.charCodeAt(0));
-            const expectedBytes = Uint8Array.from(atob(credentials.hash), ch => ch.charCodeAt(0));
-            const key = await window.crypto.subtle.importKey(
-                'raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']
-            );
-            const derivedBits = await window.crypto.subtle.deriveBits({
-                name: 'PBKDF2',
-                salt: saltBytes,
-                iterations: PASSWORD_HASH_ITERATIONS,
-                hash: 'SHA-256'
-            }, key, 256);
-            const actualBytes = new Uint8Array(derivedBits);
-
-            if (actualBytes.length !== expectedBytes.length) return false;
-            let difference = 0;
-            for (let i = 0; i < actualBytes.length; i++) {
-                difference |= actualBytes[i] ^ expectedBytes[i];
-            }
-            return difference === 0;
+        async function verifyPasswordHash() {
+            // Kata laluan pentadbir tidak lagi disahkan di pelayar.
+            // Peranan admin disemak terus melalui jadual user_roles yang dilindungi RLS.
+            const { data: { user }, error: userError } = await supabaseClient.auth.getUser();
+            if (userError || !user) return false;
+            const { data, error } = await supabaseClient
+                .from('user_roles').select('role').eq('user_id', user.id).maybeSingle();
+            if (error) throw error;
+            return data?.role === 'admin';
         }
 
-        const DEFAULT_SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQz6cJDLnrtnb_AQ-6qsCO6urpo8Gwpfcke3MUJdOhHSBBADkoYihKBFFHIq6RSyg/pub?gid=1451312626&single=true&output=csv";
 
         /**
          * DATA CONTOH TERBINA (SAMPLE DATA)
@@ -900,38 +851,47 @@
         const STORAGE_KEY_DATA = 'ict_asset_saved_data';
         const STORAGE_KEY_SOURCE = 'ict_asset_saved_source';
 
-        // ================= KAWALAN AKSES LAMAN (LOG MASUK) =================
-        document.addEventListener('DOMContentLoaded', () => {
+        // ================= KAWALAN AKSES LAMAN (SUPABASE AUTH) =================
+        document.addEventListener('DOMContentLoaded', async () => {
             lucide.createIcons();
-
-            if (sessionStorage.getItem(SESSION_ACCESS_KEY) === 'true') {
-                unlockSiteInterface();
-            } else {
-                const input = document.getElementById('sitePasswordInput');
-                if (input) setTimeout(() => input.focus(), 50);
+            try {
+                const { data: { session }, error } = await supabaseClient.auth.getSession();
+                if (error) throw error;
+                if (session) unlockSiteInterface();
+                else {
+                    const input = document.getElementById('siteEmailInput');
+                    if (input) setTimeout(() => input.focus(), 50);
+                }
+            } catch (error) {
+                console.error('Gagal menyemak sesi Supabase:', error);
+                showToast('Tidak dapat menghubungi Supabase. Semak konfigurasi dan sambungan internet.', 'error');
             }
+            supabaseClient.auth.onAuthStateChange((event, session) => {
+                if (event === 'SIGNED_OUT' && !document.getElementById('siteLoginOverlay').classList.contains('hidden')) return;
+                if (event === 'SIGNED_OUT' || !session) showLoginScreen();
+            });
         });
 
         async function verifySiteAccess(event) {
             event.preventDefault();
-            const input = document.getElementById('sitePasswordInput');
-            const entered = input.value.trim();
-
+            const email = document.getElementById('siteEmailInput').value.trim();
+            const password = document.getElementById('sitePasswordInput').value;
+            const submit = event.submitter;
+            if (submit) { submit.disabled = true; submit.dataset.oldText = submit.innerHTML; submit.textContent = 'Sedang mengesahkan...'; }
             try {
-                if (await verifyPasswordHash(entered, SITE_ACCESS_PASSWORD_HASH)) {
-                    sessionStorage.setItem(SESSION_ACCESS_KEY, 'true');
-                    unlockSiteInterface();
-                    showToast('Selamat datang ke Sistem Paparan Aset ICT PKB Mukah.', 'success');
-                } else {
-                    const errEl = document.getElementById('sitePasswordError');
-                    errEl.classList.remove('hidden');
-                    input.classList.add('border-red-500', 'focus:ring-red-500', 'focus:border-red-500');
-                    input.select();
-                    lucide.createIcons();
-                }
+                const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+                if (error) throw error;
+                sessionStorage.setItem(SESSION_ACCESS_KEY, 'true');
+                unlockSiteInterface();
+                showToast('Log masuk berjaya.', 'success');
             } catch (error) {
-                console.error('Ralat pengesahan akses laman:', error);
-                showToast('Pengesahan memerlukan sambungan HTTPS. Sila hubungi Unit ICT.', 'error');
+                console.error('Log masuk Supabase gagal:', error);
+                const errEl = document.getElementById('sitePasswordError');
+                errEl.classList.remove('hidden');
+                document.getElementById('sitePasswordInput').classList.add('border-red-500');
+                lucide.createIcons();
+            } finally {
+                if (submit) { submit.disabled = false; submit.innerHTML = submit.dataset.oldText || 'Masuk ke Sistem'; }
             }
         }
 
@@ -948,27 +908,27 @@
             lucide.createIcons();
         }
 
-        function logoutSite() {
+        async function logoutSite() {
+            await supabaseClient.auth.signOut();
             sessionStorage.removeItem(SESSION_ACCESS_KEY);
             isAdminUnlocked = false;
             updateAdminLockUI();
             closeDetailModal();
             closeSourceModal();
             closePasswordModal();
+            showLoginScreen();
+        }
 
+        function showLoginScreen() {
             const appWrapper = document.getElementById('appWrapper');
             appWrapper.classList.add('hidden');
             appWrapper.classList.remove('flex');
-
-            const input = document.getElementById('sitePasswordInput');
-            input.value = '';
-            input.type = 'password';
+            document.getElementById('sitePasswordInput').value = '';
+            document.getElementById('sitePasswordInput').type = 'password';
             document.getElementById('sitePasswordEyeIcon').setAttribute('data-lucide', 'eye');
             hideSitePasswordError();
-
             document.getElementById('siteLoginOverlay').classList.remove('hidden');
             lucide.createIcons();
-            setTimeout(() => input.focus(), 50);
         }
 
         function toggleSitePasswordVisibility() {
@@ -990,35 +950,41 @@
         }
 
         // ================= INISIALISASI APLIKASI =================
-        function initApp() {
+        async function initApp() {
             setupDragAndDrop();
             updateAdminLockUI();
-
-            // 1. Semak jika ada pautan Google Sheets tersimpan atau pautan automatik lalai
-            const savedUrl = localStorage.getItem(STORAGE_KEY_URL) || DEFAULT_SHEET_CSV_URL;
-            if (savedUrl) {
-                document.getElementById('gsheetUrlInput').value = savedUrl;
-                fetchGoogleSheetCsv(savedUrl, true);
-                return;
+            try {
+                await fetchAssetsFromSupabase();
+            } catch (error) {
+                console.error('Ralat memuatkan aset dari Supabase:', error);
+                loadDataset([], 'Supabase tidak dapat dicapai', 'amber');
+                showToast('Gagal memuatkan rekod Supabase. Pastikan SQL dan polisi RLS telah dipasang.', 'error');
             }
+        }
 
-            // 2. Semak jika ada data fail dimuat naik tersimpan dalam localStorage
-            const savedDataRaw = localStorage.getItem(STORAGE_KEY_DATA);
-            const savedSourceName = localStorage.getItem(STORAGE_KEY_SOURCE);
-            if (savedDataRaw) {
-                try {
-                    const parsedSaved = JSON.parse(savedDataRaw);
-                    if (Array.isArray(parsedSaved) && parsedSaved.length > 0) {
-                        loadDataset(parsedSaved, savedSourceName || 'Fail Tersimpan', 'amber');
-                        return;
-                    }
-                } catch (e) {
-                    console.error('Ralat membaca data tersimpan:', e);
-                }
-            }
-
-            // 3. Jika tiada, muatkan data contoh terbina
-            loadDataset(SAMPLE_DATA, 'Data Contoh Terbina', 'emerald');
+        async function fetchAssetsFromSupabase() {
+            const { data, error } = await supabaseClient
+                .from('aset_ict')
+                .select('id, record_key, kategori, nama_pengguna, lokasi, model, no_aset, serial_number, hostname_ip, spesifikasi_peralatan, updated_at')
+                .is('deleted_at', null)
+                .order('kategori', { ascending: true })
+                .order('lokasi', { ascending: true })
+                .range(0, 4999);
+            if (error) throw error;
+            const mapped = (data || []).map(row => ({
+                id: row.id,
+                recordKey: row.record_key,
+                kategori: row.kategori || '',
+                namaPengguna: row.nama_pengguna || '',
+                lokasi: row.lokasi || '',
+                model: row.model || '',
+                noAset: row.no_aset || '',
+                serialNumber: row.serial_number || '',
+                hostnameIp: row.hostname_ip || '',
+                spesifikasi: row.spesifikasi_peralatan || '',
+                updatedAt: row.updated_at || ''
+            }));
+            loadDataset(mapped, 'Supabase Database', 'blue');
         }
 
         // ================= PENGURUSAN DATA =================
@@ -1560,60 +1526,37 @@
         }
 
         function openPasswordModal() {
-            const input = document.getElementById('adminPasswordInput');
-            input.value = '';
-            input.type = 'password';
-            document.getElementById('passwordEyeIcon').setAttribute('data-lucide', 'eye');
-            hidePasswordError();
+            document.getElementById('passwordErrorMsg').classList.add('hidden');
             document.getElementById('passwordModal').classList.remove('hidden');
             lucide.createIcons();
-            setTimeout(() => input.focus(), 50);
         }
 
         function closePasswordModal() {
             document.getElementById('passwordModal').classList.add('hidden');
         }
 
-        function togglePasswordVisibility() {
-            const input = document.getElementById('adminPasswordInput');
-            const icon = document.getElementById('passwordEyeIcon');
-            if (input.type === 'password') {
-                input.type = 'text';
-                icon.setAttribute('data-lucide', 'eye-off');
-            } else {
-                input.type = 'password';
-                icon.setAttribute('data-lucide', 'eye');
-            }
-            lucide.createIcons();
-        }
-
         function hidePasswordError() {
             document.getElementById('passwordErrorMsg').classList.add('hidden');
-            document.getElementById('adminPasswordInput').classList.remove('border-red-500', 'focus:ring-red-500', 'focus:border-red-500');
         }
 
         async function verifyPassword(event) {
             event.preventDefault();
-            const input = document.getElementById('adminPasswordInput');
-            const enteredPassword = input.value;
-
             try {
-                if (await verifyPasswordHash(enteredPassword, ADMIN_PASSWORD_HASH)) {
+                const allowed = await verifyPasswordHash();
+                if (allowed) {
                     isAdminUnlocked = true;
                     updateAdminLockUI();
                     closePasswordModal();
                     openSourceModal();
-                    showToast('Akses pentadbir berjaya dibuka.', 'success');
+                    showToast('Akses pentadbir Supabase berjaya disahkan.', 'success');
                 } else {
                     const errEl = document.getElementById('passwordErrorMsg');
                     errEl.classList.remove('hidden');
-                    input.classList.add('border-red-500', 'focus:ring-red-500', 'focus:border-red-500');
-                    input.select();
-                    lucide.createIcons();
+                    errEl.querySelector('span').textContent = 'Akaun ini belum diberikan peranan admin.';
                 }
             } catch (error) {
-                console.error('Ralat pengesahan pentadbir:', error);
-                showToast('Pengesahan memerlukan sambungan HTTPS. Sila hubungi Unit ICT.', 'error');
+                console.error('Ralat semakan peranan pentadbir:', error);
+                showToast('Tidak dapat mengesahkan peranan. Pastikan jadual user_roles telah disediakan.', 'error');
             }
         }
 
@@ -1697,23 +1640,18 @@
                     throw new Error('Tiada rekod sah ditemui dalam fail CSV tersebut.');
                 }
 
-                localStorage.setItem(STORAGE_KEY_URL, url);
-                try {
-                    localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(parsedData));
-                    localStorage.setItem(STORAGE_KEY_SOURCE, 'Google Sheets (Langsung)');
-                } catch (storageErr) {
-                    console.warn('Tidak dapat menyimpan cache ke localStorage:', storageErr);
-                }
-                loadDataset(parsedData, 'Google Sheets (Langsung)', 'blue');
+                if (!isAdminUnlocked) throw new Error('Hanya pentadbir boleh mengimport data ke Supabase.');
+                const imported = await upsertAssetsToSupabase(parsedData);
+                await fetchAssetsFromSupabase();
                 if (!isAutoLoad) {
                     closeSourceModal();
-                    showToast(`Berjaya memuatkan ${parsedData.length} rekod dari Google Sheets!`, 'success');
+                    showToast(`Import selesai: ${imported} rekod diproses ke Supabase.`, 'success');
                 }
             } catch (error) {
                 console.error(error);
                 if (isAutoLoad) {
-                    loadDataset(SAMPLE_DATA, 'Data Contoh Terbina', 'emerald');
-                    showToast('Gagal memuatkan Google Sheets tersimpan. Memaparkan data contoh.', 'error');
+                    loadDataset([], 'Supabase Database', 'amber');
+                    showToast('Gagal mengimport Google Sheets ke Supabase.', 'error');
                 } else {
                     showToast(error.message || 'Ralat semasa memuatkan Google Sheets.', 'error');
                 }
@@ -1765,24 +1703,58 @@
                         return;
                     }
 
-                    const sourceLabel = `Fail: ${file.name}`;
-                    localStorage.removeItem(STORAGE_KEY_URL);
-                    try {
-                        localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(parsedData));
-                        localStorage.setItem(STORAGE_KEY_SOURCE, sourceLabel);
-                    } catch (storageErr) {
-                        console.warn('Tidak dapat menyimpan data fail ke localStorage:', storageErr);
-                    }
-
-                    loadDataset(parsedData, sourceLabel, 'amber');
-                    closeSourceModal();
-                    showToast(`Berjaya mengimport ${parsedData.length} rekod daripada ${file.name}!`, 'success');
+                    if (!isAdminUnlocked) throw new Error('Hanya pentadbir boleh mengimport data ke Supabase.');
+                    upsertAssetsToSupabase(parsedData).then(async imported => {
+                        await fetchAssetsFromSupabase();
+                        closeSourceModal();
+                        showToast(`Berjaya memproses ${imported} rekod daripada ${file.name} ke Supabase.`, 'success');
+                    }).catch(err => {
+                        console.error(err);
+                        showToast(err.message || 'Gagal mengimport data ke Supabase.', 'error');
+                    });
                 } catch (err) {
                     console.error(err);
                     showToast('Gagal membaca fail. Pastikan format adalah .xlsx, .xls, atau .csv.', 'error');
                 }
             };
             reader.readAsArrayBuffer(file);
+        }
+
+        async function makeRecordKey(asset) {
+            const canonical = [asset.kategori, asset.namaPengguna, asset.lokasi, asset.model, asset.noAset, asset.serialNumber, asset.hostnameIp, asset.spesifikasi]
+                .map(value => String(value || '').trim().toLowerCase()).join('|');
+            const bytes = new TextEncoder().encode(canonical);
+            const digest = await crypto.subtle.digest('SHA-256', bytes);
+            return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        async function upsertAssetsToSupabase(assets) {
+            if (!isAdminUnlocked) throw new Error('Sesi pentadbir diperlukan untuk mengimport data.');
+            const payload = [];
+            for (const asset of assets) {
+                const recordKey = await makeRecordKey(asset);
+                payload.push({
+                    record_key: recordKey,
+                    kategori: asset.kategori || '',
+                    nama_pengguna: asset.namaPengguna || '',
+                    lokasi: asset.lokasi || '',
+                    model: asset.model || '',
+                    no_aset: asset.noAset || '',
+                    serial_number: asset.serialNumber || '',
+                    hostname_ip: asset.hostnameIp || '',
+                    spesifikasi_peralatan: asset.spesifikasi || '',
+                    sync_source: 'html_import'
+                });
+            }
+            // Hantar secara kelompok kecil untuk mengelakkan had payload.
+            let processed = 0;
+            for (let i = 0; i < payload.length; i += 100) {
+                const batch = payload.slice(i, i + 100);
+                const { error } = await supabaseClient.from('aset_ict').upsert(batch, { onConflict: 'record_key' });
+                if (error) throw error;
+                processed += batch.length;
+            }
+            return processed;
         }
 
         function mapSpreadsheetRows(rows) {
@@ -1892,13 +1864,10 @@
         }
 
         function resetToSampleData() {
-            localStorage.removeItem(STORAGE_KEY_URL);
-            localStorage.removeItem(STORAGE_KEY_DATA);
-            localStorage.removeItem(STORAGE_KEY_SOURCE);
             document.getElementById('gsheetUrlInput').value = '';
-            loadDataset(SAMPLE_DATA, 'Data Contoh Terbina', 'emerald');
             closeSourceModal();
-            showToast('Data telah ditetapkan semula kepada data contoh.', 'success');
+            fetchAssetsFromSupabase().then(() => showToast('Paparan disegerakkan semula dengan Supabase.', 'success'))
+                .catch(error => showToast(error.message || 'Gagal memuat semula Supabase.', 'error'));
         }
 
         // ================= UTILITI =================
