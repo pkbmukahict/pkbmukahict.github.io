@@ -340,6 +340,9 @@
                         Senarai Rekod Peralatan ICT
                     </h2>
                     <div class="flex items-center justify-between sm:justify-end gap-3 flex-wrap">
+                        <button id="addAssetBtn" onclick="openAssetForm()" class="hidden inline-flex items-center gap-2 px-3.5 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition-colors">
+                            <i data-lucide="plus" class="w-4 h-4"></i><span>Tambah Aset</span>
+                        </button>
                         <!-- Pilihan Bilangan Paparan -->
                         <div class="flex items-center gap-2 text-xs text-slate-600">
                             <label for="pageSizeSelect" class="font-medium whitespace-nowrap">Papar:</label>
@@ -514,6 +517,14 @@
                     </div>
                 </div>
 
+                <div id="detailAdminActions" class="hidden mt-5 pt-4 border-t border-slate-100 flex items-center gap-2">
+                    <button id="editAssetBtn" onclick="editCurrentAsset()" class="flex-1 inline-flex items-center justify-center gap-2 px-3 py-2 text-sm font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 rounded-xl">
+                        <i data-lucide="pencil" class="w-4 h-4"></i> Kemaskini
+                    </button>
+                    <button id="deleteAssetBtn" onclick="deleteCurrentAsset()" class="flex-1 inline-flex items-center justify-center gap-2 px-3 py-2 text-sm font-semibold text-red-700 bg-red-50 hover:bg-red-100 rounded-xl">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i> Hapus
+                    </button>
+                </div>
                 <div class="mt-6 flex items-center justify-between pt-4 border-t border-slate-100">
                     <button id="modalFilterUserBtn" class="inline-flex items-center gap-1.5 text-xs font-medium text-blue-600 hover:text-blue-800">
                         <i data-lucide="search" class="w-3.5 h-3.5"></i>
@@ -659,6 +670,69 @@
                         <button type="submit" class="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-xl transition-colors shadow-sm">
                             <i data-lucide="unlock" class="w-4 h-4"></i>
                             <span>Semak Peranan Admin</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL 4: TAMBAH / KEMASKINI ASET ================= -->
+    <div id="assetFormModal" class="fixed inset-0 z-[70] hidden overflow-y-auto no-print" role="dialog" aria-modal="true" aria-labelledby="assetFormTitle">
+        <div class="flex items-center justify-center min-h-screen px-4 py-8">
+            <div onclick="closeAssetForm()" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm"></div>
+            <div class="relative w-full max-w-2xl bg-white rounded-2xl shadow-2xl border border-slate-200 p-5 sm:p-6">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+                    <div>
+                        <h3 id="assetFormTitle" class="text-lg font-bold text-slate-900">Tambah Aset Baharu</h3>
+                        <p class="text-xs text-slate-500 mt-1">Maklumat akan disimpan ke pangkalan data Supabase.</p>
+                    </div>
+                    <button type="button" onclick="closeAssetForm()" class="p-2 rounded-lg text-slate-400 hover:bg-slate-100" aria-label="Tutup">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+                <form id="assetForm" onsubmit="saveAsset(event)" class="mt-5 space-y-4">
+                    <input type="hidden" id="assetFormId">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="assetKategori" class="block text-sm font-medium text-slate-700 mb-1">Kategori <span class="text-red-500">*</span></label>
+                            <select id="assetKategori" required class="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-xl bg-white focus:ring-2 focus:ring-blue-500">
+                                <option value="">Pilih kategori</option><option>Komputer</option><option>Laptop</option><option>Pencetak</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="assetNamaPengguna" class="block text-sm font-medium text-slate-700 mb-1">Nama Pengguna <span class="text-red-500">*</span></label>
+                            <input id="assetNamaPengguna" required maxlength="200" class="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label for="assetLokasi" class="block text-sm font-medium text-slate-700 mb-1">Lokasi <span class="text-red-500">*</span></label>
+                            <input id="assetLokasi" required maxlength="250" class="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label for="assetModel" class="block text-sm font-medium text-slate-700 mb-1">Model <span class="text-red-500">*</span></label>
+                            <input id="assetModel" required maxlength="200" class="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label for="assetNoAset" class="block text-sm font-medium text-slate-700 mb-1">No. Aset</label>
+                            <input id="assetNoAset" maxlength="100" class="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label for="assetSerial" class="block text-sm font-medium text-slate-700 mb-1">Serial Number</label>
+                            <input id="assetSerial" maxlength="150" class="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label for="assetHostIp" class="block text-sm font-medium text-slate-700 mb-1">Hostname / IP Address</label>
+                            <input id="assetHostIp" maxlength="200" class="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label for="assetSpecs" class="block text-sm font-medium text-slate-700 mb-1">Spesifikasi Peralatan</label>
+                            <textarea id="assetSpecs" rows="3" maxlength="2000" class="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500"></textarea>
+                        </div>
+                    </div>
+                    <div class="flex flex-col-reverse sm:flex-row justify-end gap-2 pt-3 border-t border-slate-100">
+                        <button type="button" onclick="closeAssetForm()" class="px-4 py-2.5 text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl">Batal</button>
+                        <button id="saveAssetBtn" type="submit" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-xl">
+                            <i data-lucide="save" class="w-4 h-4"></i><span>Simpan Rekod</span>
                         </button>
                     </div>
                 </form>
@@ -845,6 +919,7 @@
         let isAppInitialized = false;
         let currentPage = 1;
         let pageSize = 10;
+        let currentDetailAssetId = null;
 
         // Kunci localStorage
         const STORAGE_KEY_URL = 'ict_asset_gsheet_url';
@@ -1453,6 +1528,8 @@
         function openDetailModal(index) {
             const item = filteredAssets[index];
             if (!item) return;
+            currentDetailAssetId = item.id || null;
+            document.getElementById('detailAdminActions').classList.toggle('hidden', !isAdminUnlocked || !currentDetailAssetId);
 
             document.getElementById('detailModalTitle').textContent = item.model || '-';
             document.getElementById('modalUser').textContent = item.namaPengguna || '-';
@@ -1516,6 +1593,135 @@
             document.body.removeChild(textarea);
         }
 
+        // ================= CRUD ASET (KHAS PENTADBIR) =================
+        async function requireAdminForAssetWrite() {
+            if (!isAdminUnlocked) throw new Error('Sila sahkan akses pentadbir terlebih dahulu.');
+            const allowed = await verifyPasswordHash();
+            if (!allowed) {
+                isAdminUnlocked = false;
+                updateAdminLockUI();
+                throw new Error('Akses pentadbir tidak sah atau telah ditarik balik. Sila log masuk semula.');
+            }
+        }
+
+        function openAssetForm(item = null) {
+            if (!isAdminUnlocked) {
+                openPasswordModal();
+                showToast('Sahkan akses pentadbir untuk mengurus rekod aset.', 'error');
+                return;
+            }
+            document.getElementById('assetForm').reset();
+            document.getElementById('assetFormId').value = item?.id || '';
+            document.getElementById('assetKategori').value = item?.kategori || '';
+            document.getElementById('assetNamaPengguna').value = item?.namaPengguna || '';
+            document.getElementById('assetLokasi').value = item?.lokasi || '';
+            document.getElementById('assetModel').value = item?.model || '';
+            document.getElementById('assetNoAset').value = item?.noAset || '';
+            document.getElementById('assetSerial').value = item?.serialNumber || '';
+            document.getElementById('assetHostIp').value = item?.hostnameIp || '';
+            document.getElementById('assetSpecs').value = item?.spesifikasi || '';
+            document.getElementById('assetFormTitle').textContent = item ? 'Kemaskini Maklumat Aset' : 'Tambah Aset Baharu';
+            document.getElementById('saveAssetBtn').querySelector('span').textContent = item ? 'Simpan Kemaskini' : 'Simpan Rekod';
+            document.getElementById('assetFormModal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeAssetForm() {
+            document.getElementById('assetFormModal').classList.add('hidden');
+        }
+
+        function editCurrentAsset() {
+            if (!currentDetailAssetId) return;
+            const item = allAssets.find(asset => String(asset.id) === String(currentDetailAssetId));
+            if (!item) {
+                showToast('Rekod aset tidak ditemui. Muat semula senarai.', 'error');
+                return;
+            }
+            closeDetailModal();
+            openAssetForm(item);
+        }
+
+        async function createRecordKey() {
+            const seed = `${crypto.randomUUID()}|${Date.now()}|${Math.random()}`;
+            const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(seed));
+            return Array.from(new Uint8Array(digest)).map(byte => byte.toString(16).padStart(2, '0')).join('');
+        }
+
+        async function saveAsset(event) {
+            event.preventDefault();
+            const button = document.getElementById('saveAssetBtn');
+            const oldHtml = button.innerHTML;
+            button.disabled = true;
+            button.innerHTML = '<span>Menyimpan...</span>';
+            try {
+                await requireAdminForAssetWrite();
+                const id = document.getElementById('assetFormId').value;
+                const payload = {
+                    kategori: document.getElementById('assetKategori').value,
+                    nama_pengguna: document.getElementById('assetNamaPengguna').value.trim(),
+                    lokasi: document.getElementById('assetLokasi').value.trim(),
+                    model: document.getElementById('assetModel').value.trim(),
+                    no_aset: document.getElementById('assetNoAset').value.trim(),
+                    serial_number: document.getElementById('assetSerial').value.trim(),
+                    hostname_ip: document.getElementById('assetHostIp').value.trim(),
+                    spesifikasi_peralatan: document.getElementById('assetSpecs').value.trim(),
+                    updated_at: new Date().toISOString(),
+                    sync_source: 'web'
+                };
+                if (!payload.nama_pengguna || !payload.lokasi || !payload.model || !payload.kategori) {
+                    throw new Error('Sila lengkapkan Kategori, Nama Pengguna, Lokasi dan Model.');
+                }
+
+                let result;
+                if (id) {
+                    result = await supabaseClient.from('aset_ict').update(payload).eq('id', id).is('deleted_at', null).select('id').maybeSingle();
+                } else {
+                    payload.record_key = await createRecordKey();
+                    result = await supabaseClient.from('aset_ict').insert(payload).select('id').single();
+                }
+                if (result.error) throw result.error;
+                if (id && !result.data) throw new Error('Rekod tidak dikemaskini. Rekod mungkin telah dipadam atau tiada kebenaran.');
+                closeAssetForm();
+                closeDetailModal();
+                await fetchAssetsFromSupabase();
+                showToast(id ? 'Maklumat aset berjaya dikemaskini.' : 'Aset baharu berjaya ditambah.', 'success');
+            } catch (error) {
+                console.error('CRUD simpan aset:', error);
+                showToast(error.message || 'Gagal menyimpan rekod. Semak polisi RLS Supabase.', 'error');
+            } finally {
+                button.disabled = false;
+                button.innerHTML = oldHtml;
+                lucide.createIcons();
+            }
+        }
+
+        async function deleteCurrentAsset() {
+            if (!currentDetailAssetId) return;
+            const item = allAssets.find(asset => String(asset.id) === String(currentDetailAssetId));
+            const label = item?.noAset || item?.model || 'rekod ini';
+            if (!confirm(`Anda pasti mahu menghapuskan aset ${label}? Rekod akan ditanda sebagai dipadam (soft delete), bukan dipadam kekal.`)) return;
+            try {
+                await requireAdminForAssetWrite();
+                const now = new Date().toISOString();
+                const { data, error } = await supabaseClient
+                    .from('aset_ict')
+                    .update({ deleted_at: now, updated_at: now, sync_source: 'web' })
+                    .eq('id', currentDetailAssetId)
+                    .is('deleted_at', null)
+                    .select('id')
+                    .maybeSingle();
+                if (error) throw error;
+                if (!data) throw new Error('Rekod tidak dihapuskan. Rekod mungkin telah dipadam atau tiada kebenaran.');
+                closeDetailModal();
+                currentDetailAssetId = null;
+                await fetchAssetsFromSupabase();
+                showToast('Aset berjaya ditandakan sebagai dipadam. Penyegerakan ke Google Sheets mengikut jadual Apps Script.', 'success');
+            } catch (error) {
+                console.error('CRUD hapus aset:', error);
+                showToast(error.message || 'Gagal menghapuskan aset. Semak polisi RLS Supabase.', 'error');
+            }
+        }
+
         // ================= PENGESAHAN KATA LALUAN PENTADBIR =================
         function requestSourceAccess() {
             if (isAdminUnlocked) {
@@ -1571,13 +1777,18 @@
             const sourceBtnIcon = document.getElementById('sourceBtnIcon');
             const lockHeaderBtn = document.getElementById('lockSessionHeaderBtn');
 
+            const addAssetBtn = document.getElementById('addAssetBtn');
             if (isAdminUnlocked) {
                 sourceBtnIcon.setAttribute('data-lucide', 'database');
                 lockHeaderBtn.classList.remove('hidden');
+                if (addAssetBtn) addAssetBtn.classList.remove('hidden');
             } else {
                 sourceBtnIcon.setAttribute('data-lucide', 'lock');
                 lockHeaderBtn.classList.add('hidden');
+                if (addAssetBtn) addAssetBtn.classList.add('hidden');
             }
+            const detailActions = document.getElementById('detailAdminActions');
+            if (detailActions) detailActions.classList.toggle('hidden', !isAdminUnlocked);
             lucide.createIcons();
         }
 
@@ -1915,6 +2126,7 @@
                 closeDetailModal();
                 closeSourceModal();
                 closePasswordModal();
+                closeAssetForm();
             }
         });
     </script>
