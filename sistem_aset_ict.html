@@ -645,8 +645,8 @@
                             <i data-lucide="shield-check" class="w-5 h-5"></i>
                         </div>
                         <div>
-                            <h3 id="passwordModalTitle" class="text-base font-bold text-slate-900">Pengesahan Pentadbir</h3>
-                            <p class="text-xs text-slate-500">Akses pengurusan data Supabase (akaun berperanan admin)</p>
+                            <h3 id="passwordModalTitle" class="text-base font-bold text-slate-900">Pengesahan Peranan Pengguna</h3>
+                            <p class="text-xs text-slate-500">Akses pengurusan aset untuk akaun Admin atau Staff</p>
                         </div>
                     </div>
                     <button onclick="closePasswordModal()" class="p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-lg transition-colors">
@@ -656,7 +656,7 @@
 
                 <form onsubmit="verifyPassword(event)" class="mt-5 space-y-4">
                     <div class="rounded-xl bg-blue-50 border border-blue-100 p-3 text-sm text-blue-900">
-                        Sistem akan menyemak peranan akaun Supabase yang sedang log masuk. Hanya akaun dengan peranan <strong>admin</strong> boleh mengimport data.
+                        Sistem akan menyemak peranan akaun Supabase yang sedang log masuk. Admin dan Staff boleh mengurus aset. Fungsi import data dan pengurusan sumber kekal untuk Admin sahaja.
                     </div>
                     <p id="passwordErrorMsg" class="hidden mt-2 text-xs font-medium text-red-600 flex items-center gap-1.5">
                         <i data-lucide="alert-circle" class="w-3.5 h-3.5 shrink-0"></i>
@@ -669,7 +669,7 @@
                         </button>
                         <button type="submit" class="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-xl transition-colors shadow-sm">
                             <i data-lucide="unlock" class="w-4 h-4"></i>
-                            <span>Semak Peranan Admin</span>
+                            <span>Semak Peranan Akaun</span>
                         </button>
                     </div>
                 </form>
@@ -754,15 +754,18 @@
         const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
         const SESSION_ACCESS_KEY = "ict_pkb_site_unlocked";
 
-        async function verifyPasswordHash() {
-            // Kata laluan pentadbir tidak lagi disahkan di pelayar.
-            // Peranan admin disemak terus melalui jadual user_roles yang dilindungi RLS.
+        async function getCurrentUserRole() {
             const { data: { user }, error: userError } = await supabaseClient.auth.getUser();
-            if (userError || !user) return false;
+            if (userError || !user) return null;
             const { data, error } = await supabaseClient
                 .from('user_roles').select('role').eq('user_id', user.id).maybeSingle();
             if (error) throw error;
-            return data?.role === 'admin';
+            return data?.role || null;
+        }
+
+        async function verifyPasswordHash() {
+            // Akses sumber data dan fungsi pentadbiran kekal Admin sahaja.
+            return (await getCurrentUserRole()) === 'admin';
         }
 
 
@@ -916,6 +919,7 @@
         let allAssets = [];
         let filteredAssets = [];
         let isAdminUnlocked = false;
+        let canManageAssetsUnlocked = false;
         let isAppInitialized = false;
         let currentPage = 1;
         let pageSize = 10;
@@ -984,10 +988,13 @@
         }
 
         async function logoutSite() {
+            // Reset semua kebenaran supaya sesi pengguna seterusnya tidak mewarisi akses.
+            isAdminUnlocked = false;
+            canManageAssetsUnlocked = false;
+            currentDetailAssetId = null;
+            updateAdminLockUI();
             await supabaseClient.auth.signOut();
             sessionStorage.removeItem(SESSION_ACCESS_KEY);
-            isAdminUnlocked = false;
-            updateAdminLockUI();
             closeDetailModal();
             closeSourceModal();
             closePasswordModal();
@@ -1529,7 +1536,7 @@
             const item = filteredAssets[index];
             if (!item) return;
             currentDetailAssetId = item.id || null;
-            document.getElementById('detailAdminActions').classList.toggle('hidden', !isAdminUnlocked || !currentDetailAssetId);
+            document.getElementById('detailAdminActions').classList.toggle('hidden', !canManageAssetsUnlocked || !currentDetailAssetId);
 
             document.getElementById('detailModalTitle').textContent = item.model || '-';
             document.getElementById('modalUser').textContent = item.namaPengguna || '-';
@@ -1593,21 +1600,21 @@
             document.body.removeChild(textarea);
         }
 
-        // ================= CRUD ASET (KHAS PENTADBIR) =================
+        // ================= CRUD ASET (ADMIN + STAFF) =================
         async function requireAdminForAssetWrite() {
-            if (!isAdminUnlocked) throw new Error('Sila sahkan akses pentadbir terlebih dahulu.');
-            const allowed = await verifyPasswordHash();
-            if (!allowed) {
-                isAdminUnlocked = false;
+            const role = await getCurrentUserRole();
+            if (!['admin', 'staff'].includes(role)) {
+                canManageAssetsUnlocked = false;
                 updateAdminLockUI();
-                throw new Error('Akses pentadbir tidak sah atau telah ditarik balik. Sila log masuk semula.');
+                throw new Error('Akses ditolak. Hanya Admin dan Staff boleh mengurus aset.');
             }
+            canManageAssetsUnlocked = true;
         }
 
         function openAssetForm(item = null) {
-            if (!isAdminUnlocked) {
+            if (!canManageAssetsUnlocked) {
                 openPasswordModal();
-                showToast('Sahkan akses pentadbir untuk mengurus rekod aset.', 'error');
+                showToast('Sahkan akaun Admin atau Staff untuk mengurus rekod aset.', 'error');
                 return;
             }
             document.getElementById('assetForm').reset();
@@ -1747,30 +1754,47 @@
 
         async function verifyPassword(event) {
             event.preventDefault();
+            // Mulakan pengesahan dengan keadaan terkunci; elak akses lama kekal untuk Viewer.
+            isAdminUnlocked = false;
+            canManageAssetsUnlocked = false;
+            updateAdminLockUI();
             try {
-                const allowed = await verifyPasswordHash();
-                if (allowed) {
-                    isAdminUnlocked = true;
+                const role = await getCurrentUserRole();
+                if (role === 'admin' || role === 'staff') {
+                    canManageAssetsUnlocked = true;
+                    isAdminUnlocked = role === 'admin';
                     updateAdminLockUI();
                     closePasswordModal();
-                    openSourceModal();
-                    showToast('Akses pentadbir Supabase berjaya disahkan.', 'success');
+                    if (role === 'admin') {
+                        openSourceModal();
+                        showToast('Akses Admin berjaya disahkan.', 'success');
+                    } else {
+                        showToast('Akses Staff berjaya disahkan. Anda boleh Tambah, Edit dan Hapus aset.', 'success');
+                    }
                 } else {
+                    // Pastikan Viewer sentiasa kekal read-only walaupun sesi sebelumnya Admin/Staff.
+                    isAdminUnlocked = false;
+                    canManageAssetsUnlocked = false;
+                    updateAdminLockUI();
                     const errEl = document.getElementById('passwordErrorMsg');
                     errEl.classList.remove('hidden');
-                    errEl.querySelector('span').textContent = 'Akaun ini belum diberikan peranan admin.';
+                    errEl.querySelector('span').textContent = 'Akaun ini berperanan Viewer. Viewer hanya dibenarkan melihat dan mencari rekod.';
                 }
             } catch (error) {
-                console.error('Ralat semakan peranan pentadbir:', error);
-                showToast('Tidak dapat mengesahkan peranan. Pastikan jadual user_roles telah disediakan.', 'error');
+                isAdminUnlocked = false;
+                canManageAssetsUnlocked = false;
+                updateAdminLockUI();
+                console.error('Ralat semakan peranan pengguna:', error);
+                showToast('Tidak dapat mengesahkan peranan. Akses pengurusan aset dikunci.', 'error');
             }
         }
 
         function lockAdminSession() {
             isAdminUnlocked = false;
+            canManageAssetsUnlocked = false;
             updateAdminLockUI();
             closeSourceModal();
-            showToast('Akses Sumber Data telah dikunci semula.', 'success');
+            showToast('Sesi pengurusan aset telah dikunci semula.', 'success');
         }
 
         function updateAdminLockUI() {
@@ -1781,14 +1805,13 @@
             if (isAdminUnlocked) {
                 sourceBtnIcon.setAttribute('data-lucide', 'database');
                 lockHeaderBtn.classList.remove('hidden');
-                if (addAssetBtn) addAssetBtn.classList.remove('hidden');
             } else {
                 sourceBtnIcon.setAttribute('data-lucide', 'lock');
                 lockHeaderBtn.classList.add('hidden');
-                if (addAssetBtn) addAssetBtn.classList.add('hidden');
             }
+            if (addAssetBtn) addAssetBtn.classList.toggle('hidden', !canManageAssetsUnlocked);
             const detailActions = document.getElementById('detailAdminActions');
-            if (detailActions) detailActions.classList.toggle('hidden', !isAdminUnlocked);
+            if (detailActions) detailActions.classList.toggle('hidden', !canManageAssetsUnlocked || !currentDetailAssetId);
             lucide.createIcons();
         }
 
