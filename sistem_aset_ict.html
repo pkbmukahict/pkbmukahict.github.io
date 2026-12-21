@@ -4,18 +4,18 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sistem Paparan Aset ICT PKB Mukah</title>
-    
+
     <!-- Google Fonts: Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    
+
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
-    
+
     <!-- Lucide Icons CDN -->
     <script src="https://unpkg.com/lucide@latest"></script>
-    
+
     <!-- SheetJS (XLSX) CDN untuk membaca & mengeksport fail Excel (.xlsx, .xls) dan CSV -->
     <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
 
@@ -72,7 +72,7 @@
                 print-color-adjust: exact;
             }
         }
-        
+
         /* Custom scrollbar untuk jadual */
         ::-webkit-scrollbar {
             width: 8px;
@@ -89,8 +89,7 @@
         ::-webkit-scrollbar-thumb:hover {
             background: #94a3b8;
         }
-    </style>
-    <style>
+
         /* Paparan nilai aset dalam huruf besar; data asal dalam pangkalan data tidak diubah. */
         #assetTableBody td,
         #detailModal #detailModalTitle,
@@ -155,7 +154,6 @@
         <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm no-print">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between py-4 gap-3">
-                    <!-- Logo & Tajuk -->
                     <div class="flex items-center gap-3">
                         <div class="bg-blue-600 text-white p-2.5 rounded-xl shadow-sm flex items-center justify-center">
                             <i data-lucide="monitor-smartphone" class="w-6 h-6"></i>
@@ -169,7 +167,6 @@
                         </div>
                     </div>
 
-                    <!-- Butang Tindakan Header -->
                     <div class="flex items-center gap-2.5 flex-wrap">
                         <button onclick="printFilteredAssets()" class="inline-flex items-center gap-2 px-3.5 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-xl hover:bg-slate-50 transition-colors shadow-sm">
                             <i data-lucide="printer" class="w-4 h-4 text-slate-500"></i>
@@ -195,11 +192,9 @@
         <!-- ================= KANDUNGAN UTAMA ================= -->
         <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 no-print">
 
-            <!-- 1. KAD RINGKASAN (SUMMARY CARDS) -->
+            <!-- 1. KAD RINGKASAN -->
             <section aria-label="Ringkasan Bilangan Aset">
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                    
-                    <!-- Kad: Jumlah Keseluruhan -->
                     <button onclick="filterByCategoryCard('Semua')" id="card-Semua" class="summary-card text-left bg-white p-5 rounded-2xl border-2 border-blue-500 shadow-sm hover:shadow-md transition-all group relative overflow-hidden">
                         <div class="flex items-center justify-between">
                             <div>
@@ -215,7 +210,6 @@
                         </p>
                     </button>
 
-                    <!-- Kad: Komputer -->
                     <button onclick="filterByCategoryCard('Komputer')" id="card-Komputer" class="summary-card text-left bg-white p-5 rounded-2xl border-2 border-transparent hover:border-indigo-300 shadow-sm hover:shadow-md transition-all group">
                         <div class="flex items-center justify-between">
                             <div>
@@ -229,7 +223,6 @@
                         <p class="text-xs text-slate-400 mt-3">Desktop / PC Pejabat</p>
                     </button>
 
-                    <!-- Kad: Laptop -->
                     <button onclick="filterByCategoryCard('Laptop')" id="card-Laptop" class="summary-card text-left bg-white p-5 rounded-2xl border-2 border-transparent hover:border-emerald-300 shadow-sm hover:shadow-md transition-all group">
                         <div class="flex items-center justify-between">
                             <div>
@@ -243,7 +236,6 @@
                         <p class="text-xs text-slate-400 mt-3">Komputer Riba / Notebook</p>
                     </button>
 
-                    <!-- Kad: Pencetak -->
                     <button onclick="filterByCategoryCard('Pencetak')" id="card-Pencetak" class="summary-card text-left bg-white p-5 rounded-2xl border-2 border-transparent hover:border-amber-300 shadow-sm hover:shadow-md transition-all group">
                         <div class="flex items-center justify-between">
                             <div>
@@ -256,25 +248,22 @@
                         </div>
                         <p class="text-xs text-slate-400 mt-3">Printer / Mesin Cetak</p>
                     </button>
-
                 </div>
             </section>
 
             <!-- 2. BAHAGIAN CARIAN & PENAPIS -->
             <section class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
-                    
-                    <!-- Bar Carian Utama (Fokus Nama Pengguna) -->
                     <div class="lg:col-span-6 relative">
                         <label for="searchInput" class="sr-only">Cari Nama Pengguna atau Aset</label>
                         <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
                             <i data-lucide="search" class="w-5 h-5 text-slate-400"></i>
                         </div>
-                        <input 
-                            type="text" 
-                            id="searchInput" 
+                        <input
+                            type="text"
+                            id="searchInput"
                             oninput="applyFilters()"
-                            placeholder="Cari Nama Pengguna untuk lihat peralatan di bawah seliaan (atau No. Aset, Lokasi, Model, IP)..." 
+                            placeholder="Cari Nama Pengguna untuk lihat peralatan di bawah seliaan (atau No. Aset, Lokasi, Model, IP)..."
                             class="block w-full pl-11 pr-10 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:bg-white transition-colors"
                         >
                         <button id="clearSearchBtn" onclick="clearSearchInput()" class="hidden absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600">
@@ -282,7 +271,6 @@
                         </button>
                     </div>
 
-                    <!-- Penapis Kategori -->
                     <div class="lg:col-span-2">
                         <select id="categoryFilter" onchange="applyFilters()" class="block w-full py-2.5 px-3 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:bg-white">
                             <option value="Semua">Semua Kategori</option>
@@ -292,15 +280,12 @@
                         </select>
                     </div>
 
-                    <!-- Penapis Lokasi -->
                     <div class="lg:col-span-3">
                         <select id="locationFilter" onchange="applyFilters()" class="block w-full py-2.5 px-3 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:bg-white">
                             <option value="Semua">Semua Lokasi</option>
-                            <!-- Diisi secara automatik oleh JavaScript -->
                         </select>
                     </div>
 
-                    <!-- Butang Reset -->
                     <div class="lg:col-span-1">
                         <button onclick="resetAllFilters()" title="Set Semula Penapis" class="w-full h-full py-2.5 px-3 inline-flex items-center justify-center gap-1.5 text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors">
                             <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
@@ -309,7 +294,6 @@
                     </div>
                 </div>
 
-                <!-- Bar Tindakan Carian: Export Excel, Export PDF & Cetak -->
                 <div class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                     <p class="text-xs text-slate-500 flex items-center gap-1.5">
                         <i data-lucide="info" class="w-3.5 h-3.5 text-slate-400"></i>
@@ -331,19 +315,14 @@
                     </div>
                 </div>
 
-                <!-- Banner Ringkasan Seliaan (Dipaparkan apabila membuat carian) -->
                 <div id="supervisionBanner" class="hidden bg-blue-50 border border-blue-200 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div class="flex items-center gap-2.5 text-blue-900">
                         <div class="p-1.5 bg-blue-100 rounded-lg text-blue-700">
                             <i data-lucide="user-check" class="w-5 h-5"></i>
                         </div>
-                        <div class="text-sm" id="supervisionText">
-                            <!-- Teks dinamik -->
-                        </div>
+                        <div class="text-sm" id="supervisionText"></div>
                     </div>
-                    <div id="supervisionBreakdown" class="flex items-center gap-2 flex-wrap text-xs font-medium">
-                        <!-- Lencana pecahan kategori -->
-                    </div>
+                    <div id="supervisionBreakdown" class="flex items-center gap-2 flex-wrap text-xs font-medium"></div>
                 </div>
             </section>
 
@@ -358,7 +337,6 @@
                         <button id="addAssetBtn" onclick="openAssetForm()" class="hidden inline-flex items-center gap-2 px-3.5 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition-colors">
                             <i data-lucide="plus" class="w-4 h-4"></i><span>Tambah Aset</span>
                         </button>
-                        <!-- Pilihan Bilangan Paparan -->
                         <div class="flex items-center gap-2 text-xs text-slate-600">
                             <label for="pageSizeSelect" class="font-medium whitespace-nowrap">Papar:</label>
                             <select id="pageSizeSelect" onchange="changePageSize()" class="py-1.5 px-2.5 text-xs font-medium bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:bg-white cursor-pointer">
@@ -390,13 +368,10 @@
                                 <th class="py-3.5 px-4 whitespace-nowrap">Last Update By</th>
                             </tr>
                         </thead>
-                        <tbody id="assetTableBody" class="divide-y divide-slate-200 text-sm">
-                            <!-- Baris jadual dijana oleh JavaScript -->
-                        </tbody>
+                        <tbody id="assetTableBody" class="divide-y divide-slate-200 text-sm"></tbody>
                     </table>
                 </div>
 
-                <!-- Keadaan Kosong (Tiada rekod ditemui) -->
                 <div id="emptyState" class="hidden py-14 px-4 text-center">
                     <div class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-slate-100 text-slate-400 mb-3">
                         <i data-lucide="search-x" class="w-7 h-7"></i>
@@ -411,20 +386,14 @@
                     </button>
                 </div>
 
-                <!-- Kawalan Halaman (Pagination) -->
                 <div id="paginationControls" class="hidden px-5 py-3.5 border-t border-slate-200 bg-slate-50/70 flex flex-col sm:flex-row items-center justify-between gap-3">
-                    <p id="paginationInfo" class="text-xs text-slate-600 font-medium">
-                        Halaman 1 daripada 1
-                    </p>
-                    <div id="paginationButtons" class="flex items-center gap-1.5 flex-wrap justify-center">
-                        <!-- Butang halaman dijana oleh JavaScript -->
-                    </div>
+                    <p id="paginationInfo" class="text-xs text-slate-600 font-medium">Halaman 1 daripada 1</p>
+                    <div id="paginationButtons" class="flex items-center gap-1.5 flex-wrap justify-center"></div>
                 </div>
             </section>
-
         </main>
 
-        <!-- ================= PAPARAN KHUSUS CETAKAN (SEMUA REKOD TAPISAN) ================= -->
+        <!-- ================= PAPARAN KHUSUS CETAKAN ================= -->
         <section id="printOnlySection" class="hidden print-only p-2">
             <div class="mb-4 border-b border-slate-300 pb-3">
                 <h1 class="text-lg font-bold text-slate-900">Sistem Paparan Aset ICT PKB Mukah</h1>
@@ -444,9 +413,7 @@
                         <th>Spesifikasi Peralatan</th>
                     </tr>
                 </thead>
-                <tbody id="printTableBody">
-                    <!-- Dijana secara automatik sebelum cetak -->
-                </tbody>
+                <tbody id="printTableBody"></tbody>
             </table>
         </section>
 
@@ -457,16 +424,13 @@
                 <p>Klik pada mana-mana baris jadual untuk melihat butiran penuh peralatan.</p>
             </div>
         </footer>
-
-    </div> <!-- Tamat #appWrapper -->
+    </div>
 
     <!-- ================= MODAL 1: BUTIRAN PERALATAN ================= -->
     <div id="detailModal" class="fixed inset-0 z-50 hidden overflow-y-auto no-print" aria-labelledby="detailModalTitle" role="dialog" aria-modal="true">
         <div class="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:p-0">
-            <!-- Backdrop -->
             <div onclick="closeDetailModal()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm transition-opacity"></div>
 
-            <!-- Panel Modal -->
             <div class="relative inline-block w-full max-w-lg p-6 my-8 overflow-hidden text-left align-middle transition-all transform bg-white shadow-xl rounded-2xl border border-slate-200">
                 <div class="flex items-start justify-between border-b border-slate-100 pb-4">
                     <div class="flex items-center gap-3">
@@ -474,9 +438,7 @@
                             <i data-lucide="monitor" class="w-6 h-6"></i>
                         </div>
                         <div>
-                            <span id="modalCategoryBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
-                                Kategori
-                            </span>
+                            <span id="modalCategoryBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">Kategori</span>
                             <h3 id="detailModalTitle" class="text-lg font-bold text-slate-900 mt-1">Model Peralatan</h3>
                         </div>
                     </div>
@@ -562,10 +524,8 @@
     <!-- ================= MODAL 2: SUMBER DATA / SPREADSHEET ================= -->
     <div id="sourceModal" class="fixed inset-0 z-50 hidden overflow-y-auto no-print" aria-labelledby="sourceModalTitle" role="dialog" aria-modal="true">
         <div class="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:p-0">
-            <!-- Backdrop -->
             <div onclick="closeSourceModal()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm transition-opacity"></div>
 
-            <!-- Panel Modal -->
             <div class="relative inline-block w-full max-w-xl p-6 my-8 overflow-hidden text-left align-middle transition-all transform bg-white shadow-xl rounded-2xl border border-slate-200">
                 <div class="flex items-center justify-between border-b border-slate-200 pb-4">
                     <div class="flex items-center gap-2.5">
@@ -582,7 +542,6 @@
                     </button>
                 </div>
 
-                <!-- Tab Pilihan Sumber -->
                 <div class="flex p-1 bg-slate-100 rounded-xl mt-4">
                     <button id="tabBtnGsheets" onclick="switchSourceTab('gsheets')" class="flex-1 py-2 px-3 text-sm font-medium rounded-lg bg-white text-blue-600 shadow-sm transition-all">
                         Google Sheets (CSV)
@@ -592,7 +551,6 @@
                     </button>
                 </div>
 
-                <!-- Kandungan Tab 1: Google Sheets -->
                 <div id="tabContentGsheets" class="mt-4 space-y-4">
                     <div>
                         <label for="gsheetUrlInput" class="block text-sm font-medium text-slate-700 mb-1.5">
@@ -619,7 +577,6 @@
                     </button>
                 </div>
 
-                <!-- Kandungan Tab 2: Muat Naik Fail -->
                 <div id="tabContentUpload" class="hidden mt-4 space-y-4">
                     <div id="dropZone" onclick="document.getElementById('fileUploadInput').click()" class="border-2 border-dashed border-slate-300 hover:border-blue-400 hover:bg-slate-50 rounded-2xl p-8 text-center cursor-pointer transition-colors">
                         <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-blue-50 text-blue-600 mb-3">
@@ -631,7 +588,6 @@
                     </div>
                 </div>
 
-                <!-- Bahagian Bawah Modal: Templat, Reset & Kunci Semula -->
                 <div class="mt-6 pt-4 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-2.5">
                     <button onclick="downloadCsvTemplate()" class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-xl transition-colors">
                         <i data-lucide="download" class="w-3.5 h-3.5"></i>
@@ -652,13 +608,11 @@
         </div>
     </div>
 
-    <!-- ================= MODAL 3: PENGESAHAN KATA LALUAN PENTADBIR ================= -->
+    <!-- ================= MODAL 3: PENGESAHAN PERANAN PENGGUNA ================= -->
     <div id="passwordModal" class="fixed inset-0 z-50 hidden overflow-y-auto no-print" aria-labelledby="passwordModalTitle" role="dialog" aria-modal="true">
         <div class="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:p-0">
-            <!-- Backdrop -->
             <div onclick="closePasswordModal()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm transition-opacity"></div>
 
-            <!-- Panel Modal -->
             <div class="relative inline-block w-full max-w-md p-6 my-8 overflow-hidden text-left align-middle transition-all transform bg-white shadow-xl rounded-2xl border border-slate-200">
                 <div class="flex items-center justify-between border-b border-slate-200 pb-4">
                     <div class="flex items-center gap-2.5">
@@ -767,180 +721,93 @@
     <!-- ================= JAVASCRIPT UTAMA ================= -->
     <script>
         /**
-         * KONFIGURASI SUPABASE
-         * Publishable key boleh berada di bahagian klien. Jangan masukkan service_role/secret key.
+         * KONFIGURASI SUPABASE & KESELAMATAN
+         * Publishable key sahaja di klien; jangan letak service_role key.
          */
         const SUPABASE_URL = "https://lddwqnmzywsyoadbvpor.supabase.co";
         const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_aQlMr6KiAK7WjRljjchcUA_j5oUBfil";
         const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
         const SESSION_ACCESS_KEY = "ict_pkb_site_unlocked";
 
-        async function getCurrentUserRole() {
-            const { data: { user }, error: userError } = await supabaseClient.auth.getUser();
-            if (userError || !user) return null;
+        const ALLOWED_GSHEET_HOSTS = new Set([
+            "docs.google.com",
+            "doc-00-14-sheets.googleusercontent.com"
+        ]);
+        const ALLOWED_ROLES_WRITE = new Set(["admin", "staff"]);
+        const ALLOWED_ROLES_IMPORT = new Set(["admin"]);
+
+        function validateGoogleSheetsCsvUrl(rawUrl) {
+            let parsed;
+            try {
+                parsed = new URL(String(rawUrl || "").trim());
+            } catch {
+                throw new Error("Format pautan CSV tidak sah.");
+            }
+            if (parsed.protocol !== "https:") {
+                throw new Error("Pautan Google Sheets mesti menggunakan HTTPS.");
+            }
+            const hostOk =
+                ALLOWED_GSHEET_HOSTS.has(parsed.hostname) ||
+                parsed.hostname.endsWith(".googleusercontent.com");
+            if (!hostOk) {
+                throw new Error("Hanya pautan rasmi Google Sheets / Docs dibenarkan.");
+            }
+            const pathAndQuery = `${parsed.pathname}${parsed.search}`.toLowerCase();
+            const looksLikeCsv =
+                pathAndQuery.includes("output=csv") ||
+                pathAndQuery.includes("format=csv") ||
+                parsed.pathname.endsWith(".csv") ||
+                parsed.pathname.includes("/pub");
+            if (!looksLikeCsv) {
+                throw new Error("Pautan perlu merujuk kepada eksport CSV (contoh: /pub?output=csv).");
+            }
+            if (parsed.username || parsed.password) {
+                throw new Error("Pautan tidak boleh mengandungi maklumat log masuk.");
+            }
+            return parsed.toString();
+        }
+
+        function sanitizeSpreadsheetCell(value) {
+            const str = value === null || value === undefined ? "" : String(value);
+            const trimmedStart = str.replace(/^[\t\r ]+/, "");
+            if (/^[=+\-@\t\r]/.test(trimmedStart)) {
+                return `'${str}`;
+            }
+            return str;
+        }
+
+        async function fetchFreshUserRole() {
+            const { data: { session }, error: sessionError } = await supabaseClient.auth.getSession();
+            if (sessionError || !session?.user) return null;
             const { data, error } = await supabaseClient
-                .from('user_roles').select('role').eq('user_id', user.id).maybeSingle();
+                .from("user_roles")
+                .select("role")
+                .eq("user_id", session.user.id)
+                .maybeSingle();
             if (error) throw error;
             return data?.role || null;
+        }
+
+        async function assertRole(allowedSet, message) {
+            const role = await fetchFreshUserRole();
+            if (!role || !allowedSet.has(role)) {
+                isAdminUnlocked = role === "admin";
+                canManageAssetsUnlocked = role === "admin" || role === "staff";
+                updateAdminLockUI();
+                throw new Error(message);
+            }
+            return role;
+        }
+
+        async function getCurrentUserRole() {
+            return await fetchFreshUserRole();
         }
 
         async function getCurrentUserEmail() {
             const { data: { user }, error } = await supabaseClient.auth.getUser();
             if (error) throw error;
-            return user?.email || user?.user_metadata?.email || 'Pengguna tidak diketahui';
+            return user?.email || user?.user_metadata?.email || "Pengguna tidak diketahui";
         }
-
-        async function verifyPasswordHash() {
-            // Akses sumber data dan fungsi pentadbiran kekal Admin sahaja.
-            return (await getCurrentUserRole()) === 'admin';
-        }
-
-
-        /**
-         * DATA CONTOH TERBINA (SAMPLE DATA)
-         */
-        const SAMPLE_DATA = [
-            {
-                kategori: "Laptop",
-                namaPengguna: "Ahmad bin Ismail",
-                lokasi: "Bahagian Pengurusan ICT, Aras 3",
-                model: "Dell Latitude 5430",
-                noAset: "KKM/ICT/2024/L001",
-                serialNumber: "DL5430-892341A",
-                hostnameIp: "ICT-AHMAD-LT / 10.22.14.101",
-                spesifikasi: "Intel Core i7-1265U, 16GB RAM, 512GB NVMe SSD, Windows 11 Pro"
-            },
-            {
-                kategori: "Pencetak",
-                namaPengguna: "Ahmad bin Ismail",
-                lokasi: "Bahagian Pengurusan ICT, Aras 3",
-                model: "HP LaserJet Pro M404dn",
-                noAset: "KKM/ICT/2023/P012",
-                serialNumber: "HPLJ-40499821",
-                hostnameIp: "PRN-ICT-A3 / 10.22.14.201",
-                spesifikasi: "Monochrome Laser, Duplex Auto, Rangkaian Ethernet LAN"
-            },
-            {
-                kategori: "Komputer",
-                namaPengguna: "Siti Nurhaliza binti Hassan",
-                lokasi: "Unit Kewangan & Akaun, Aras 2",
-                model: "HP ProDesk 600 G6 SFF",
-                noAset: "KKM/KEW/2023/PC015",
-                serialNumber: "HP600G6-771209B",
-                hostnameIp: "KEW-SITI-PC / 10.22.12.45",
-                spesifikasi: "Intel Core i5-10500, 16GB RAM, 512GB SSD, Monitor 24\" IPS, Win 11 Pro"
-            },
-            {
-                kategori: "Pencetak",
-                namaPengguna: "Siti Nurhaliza binti Hassan",
-                lokasi: "Unit Kewangan & Akaun, Aras 2",
-                model: "Epson EcoTank L5290",
-                noAset: "KKM/KEW/2024/P004",
-                serialNumber: "EPS-L5290-33412",
-                hostnameIp: "PRN-KEW-02 / 10.22.12.210",
-                spesifikasi: "All-in-One Warna (Print, Scan, Copy, Fax), Wi-Fi & LAN, ADF"
-            },
-            {
-                kategori: "Komputer",
-                namaPengguna: "Mohd Faizal bin Abdullah",
-                lokasi: "Unit Sumber Manusia, Aras 2",
-                model: "Lenovo ThinkCentre M70q Tiny",
-                noAset: "KKM/SM/2023/PC008",
-                serialNumber: "LNV-M70Q-550192",
-                hostnameIp: "SM-FAIZAL-PC / 10.22.12.88",
-                spesifikasi: "Intel Core i5-12400T, 8GB RAM, 512GB SSD, Monitor 22\" FHD"
-            },
-            {
-                kategori: "Laptop",
-                namaPengguna: "Mohd Faizal bin Abdullah",
-                lokasi: "Unit Sumber Manusia, Aras 2",
-                model: "Lenovo ThinkPad E14 Gen 4",
-                noAset: "KKM/SM/2024/L009",
-                serialNumber: "LNV-E14G4-90182",
-                hostnameIp: "SM-FAIZAL-LT / 10.22.12.112",
-                spesifikasi: "Intel Core i5-1235U, 16GB RAM, 512GB SSD, 14\" FHD, Win 11 Pro"
-            },
-            {
-                kategori: "Laptop",
-                namaPengguna: "Nurul Ain binti Yusof",
-                lokasi: "Bahagian Perolehan, Aras 4",
-                model: "HP EliteBook 840 G9",
-                noAset: "KKM/PER/2024/L018",
-                serialNumber: "HPEB-840G9-4410",
-                hostnameIp: "PER-AIN-LT / 10.22.16.33",
-                spesifikasi: "Intel Core i7-1255U, 16GB DDR5, 1TB SSD, 14\" WUXGA, Win 11 Pro"
-            },
-            {
-                kategori: "Komputer",
-                namaPengguna: "Tan Wei Ming",
-                lokasi: "Bahagian Pengurusan ICT, Aras 3",
-                model: "Dell OptiPlex 7010 Tower",
-                noAset: "KKM/ICT/2024/PC022",
-                serialNumber: "DL7010-663218C",
-                hostnameIp: "ICT-WEIMING-PC / 10.22.14.105",
-                spesifikasi: "Intel Core i7-13700, 32GB RAM, 1TB NVMe SSD, Dual Monitor 24\""
-            },
-            {
-                kategori: "Pencetak",
-                namaPengguna: "Tan Wei Ming",
-                lokasi: "Bahagian Pengurusan ICT, Aras 3",
-                model: "Brother HL-L2375DW",
-                noAset: "KKM/ICT/2022/P007",
-                serialNumber: "BRT-2375-119044",
-                hostnameIp: "PRN-ICT-LAB / 10.22.14.205",
-                spesifikasi: "Mono Laser Printer, Auto Duplex, Wireless & Wired Network"
-            },
-            {
-                kategori: "Komputer",
-                namaPengguna: "Kavitha a/p Subramaniam",
-                lokasi: "Unit Pentadbiran Am, Aras 1",
-                model: "Acer Veriton X2690G",
-                noAset: "KKM/ADM/2023/PC003",
-                serialNumber: "ACR-VX269-88210",
-                hostnameIp: "ADM-KAVITHA-PC / 10.22.10.24",
-                spesifikasi: "Intel Core i5-12400, 8GB RAM, 512GB SSD, Monitor 23.8\" FHD"
-            },
-            {
-                kategori: "Pencetak",
-                namaPengguna: "Kavitha a/p Subramaniam",
-                lokasi: "Unit Pentadbiran Am, Aras 1",
-                model: "Canon imageCLASS MF264dw",
-                noAset: "KKM/ADM/2023/P002",
-                serialNumber: "CNN-MF264-77419",
-                hostnameIp: "PRN-ADM-KAUNTER / 10.22.10.200",
-                spesifikasi: "3-in-1 Mono Laser (Print, Scan, Copy), Duplex, LAN/Wi-Fi"
-            },
-            {
-                kategori: "Laptop",
-                namaPengguna: "Dayangku Aisyah binti Awang",
-                lokasi: "Bahagian Perancangan Strategik, Aras 4",
-                model: "Dell XPS 13 9315",
-                noAset: "KKM/STR/2024/L025",
-                serialNumber: "DLXPS-9315-3091",
-                hostnameIp: "STR-AISYAH-LT / 10.22.16.77",
-                spesifikasi: "Intel Core i7-1250U, 16GB RAM, 512GB SSD, 13.4\" FHD+, Win 11 Pro"
-            },
-            {
-                kategori: "Komputer",
-                namaPengguna: "Zulkifli bin Omar",
-                lokasi: "Unit Logistik & Stor, Aras Bawah",
-                model: "HP ProOne 440 G9 All-in-One",
-                noAset: "KKM/LOG/2023/PC019",
-                serialNumber: "HP440G9-992014",
-                hostnameIp: "LOG-ZUL-AIO / 10.22.10.90",
-                spesifikasi: "Intel Core i5-12500T, 8GB RAM, 512GB SSD, Skrin 23.8\" AIO"
-            },
-            {
-                kategori: "Pencetak",
-                namaPengguna: "Zulkifli bin Omar",
-                lokasi: "Unit Logistik & Stor, Aras Bawah",
-                model: "HP Color LaserJet Pro MFP M479fdw",
-                noAset: "KKM/LOG/2024/P015",
-                serialNumber: "HPM479-551280",
-                hostnameIp: "PRN-LOG-STOR / 10.22.10.215",
-                spesifikasi: "Color Laser Multifunction, Duplex, Skrin Sentuh, LAN & Wi-Fi"
-            }
-        ];
 
         // State Aplikasi
         let allAssets = [];
@@ -952,60 +819,70 @@
         let pageSize = 10;
         let currentDetailAssetId = null;
 
-        // Kunci localStorage
-        const STORAGE_KEY_URL = 'ict_asset_gsheet_url';
-        const STORAGE_KEY_DATA = 'ict_asset_saved_data';
-        const STORAGE_KEY_SOURCE = 'ict_asset_saved_source';
-
         // ================= KAWALAN AKSES LAMAN (SUPABASE AUTH) =================
-        document.addEventListener('DOMContentLoaded', async () => {
+        document.addEventListener("DOMContentLoaded", async () => {
             lucide.createIcons();
             try {
                 const { data: { session }, error } = await supabaseClient.auth.getSession();
                 if (error) throw error;
-                if (session) unlockSiteInterface();
-                else {
-                    const input = document.getElementById('siteEmailInput');
+                if (session) {
+                    unlockSiteInterface();
+                } else {
+                    const input = document.getElementById("siteEmailInput");
                     if (input) setTimeout(() => input.focus(), 50);
                 }
             } catch (error) {
-                console.error('Gagal menyemak sesi Supabase:', error);
-                showToast('Tidak dapat menghubungi Supabase. Semak konfigurasi dan sambungan internet.', 'error');
+                console.error("Gagal menyemak sesi Supabase:", error);
+                showToast("Tidak dapat menghubungi Supabase. Semak konfigurasi dan sambungan internet.", "error");
             }
+
             supabaseClient.auth.onAuthStateChange((event, session) => {
-                if (event === 'SIGNED_OUT' && !document.getElementById('siteLoginOverlay').classList.contains('hidden')) return;
-                if (event === 'SIGNED_OUT' || !session) showLoginScreen();
+                if (!session || event === "SIGNED_OUT") {
+                    isAdminUnlocked = false;
+                    canManageAssetsUnlocked = false;
+                    currentDetailAssetId = null;
+                    sessionStorage.removeItem(SESSION_ACCESS_KEY);
+                    updateAdminLockUI();
+                    showLoginScreen();
+                }
             });
         });
 
         async function verifySiteAccess(event) {
             event.preventDefault();
-            const email = document.getElementById('siteEmailInput').value.trim();
-            const password = document.getElementById('sitePasswordInput').value;
+            const email = document.getElementById("siteEmailInput").value.trim();
+            const password = document.getElementById("sitePasswordInput").value;
             const submit = event.submitter;
-            if (submit) { submit.disabled = true; submit.dataset.oldText = submit.innerHTML; submit.textContent = 'Sedang mengesahkan...'; }
+            if (submit) {
+                submit.disabled = true;
+                submit.dataset.oldText = submit.innerHTML;
+                submit.textContent = "Sedang mengesahkan...";
+            }
             try {
                 const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
                 if (error) throw error;
-                sessionStorage.setItem(SESSION_ACCESS_KEY, 'true');
+                sessionStorage.setItem(SESSION_ACCESS_KEY, "true");
                 unlockSiteInterface();
-                showToast('Log masuk berjaya.', 'success');
+                showToast("Log masuk berjaya.", "success");
             } catch (error) {
-                console.error('Log masuk Supabase gagal:', error);
-                const errEl = document.getElementById('sitePasswordError');
-                errEl.classList.remove('hidden');
-                document.getElementById('sitePasswordInput').classList.add('border-red-500');
+                console.error("Log masuk Supabase gagal:", error);
+                const errEl = document.getElementById("sitePasswordError");
+                errEl.classList.remove("hidden");
+                document.getElementById("sitePasswordInput").classList.add("border-red-500");
                 lucide.createIcons();
             } finally {
-                if (submit) { submit.disabled = false; submit.innerHTML = submit.dataset.oldText || 'Masuk ke Sistem'; }
+                if (submit) {
+                    submit.disabled = false;
+                    submit.innerHTML = submit.dataset.oldText || "Masuk ke Sistem";
+                }
             }
         }
 
         function unlockSiteInterface() {
-            document.getElementById('siteLoginOverlay').classList.add('hidden');
-            const appWrapper = document.getElementById('appWrapper');
-            appWrapper.classList.remove('hidden');
-            appWrapper.classList.add('flex');
+            document.getElementById("siteLoginOverlay").classList.add("hidden");
+            const appWrapper = document.getElementById("appWrapper");
+            appWrapper.classList.remove("hidden");
+            appWrapper.classList.add("flex");
 
             if (!isAppInitialized) {
                 isAppInitialized = true;
@@ -1015,13 +892,12 @@
         }
 
         async function logoutSite() {
-            // Reset semua kebenaran supaya sesi pengguna seterusnya tidak mewarisi akses.
             isAdminUnlocked = false;
             canManageAssetsUnlocked = false;
             currentDetailAssetId = null;
+            sessionStorage.removeItem(SESSION_ACCESS_KEY);
             updateAdminLockUI();
             await supabaseClient.auth.signOut();
-            sessionStorage.removeItem(SESSION_ACCESS_KEY);
             closeDetailModal();
             closeSourceModal();
             closePasswordModal();
@@ -1029,76 +905,75 @@
         }
 
         function showLoginScreen() {
-            const appWrapper = document.getElementById('appWrapper');
-            appWrapper.classList.add('hidden');
-            appWrapper.classList.remove('flex');
-            document.getElementById('sitePasswordInput').value = '';
-            document.getElementById('sitePasswordInput').type = 'password';
-            document.getElementById('sitePasswordEyeIcon').setAttribute('data-lucide', 'eye');
+            const appWrapper = document.getElementById("appWrapper");
+            appWrapper.classList.add("hidden");
+            appWrapper.classList.remove("flex");
+            document.getElementById("sitePasswordInput").value = "";
+            document.getElementById("sitePasswordInput").type = "password";
+            document.getElementById("sitePasswordEyeIcon").setAttribute("data-lucide", "eye");
             hideSitePasswordError();
-            document.getElementById('siteLoginOverlay').classList.remove('hidden');
+            document.getElementById("siteLoginOverlay").classList.remove("hidden");
             lucide.createIcons();
         }
 
         function toggleSitePasswordVisibility() {
-            const input = document.getElementById('sitePasswordInput');
-            const icon = document.getElementById('sitePasswordEyeIcon');
-            if (input.type === 'password') {
-                input.type = 'text';
-                icon.setAttribute('data-lucide', 'eye-off');
+            const input = document.getElementById("sitePasswordInput");
+            const icon = document.getElementById("sitePasswordEyeIcon");
+            if (input.type === "password") {
+                input.type = "text";
+                icon.setAttribute("data-lucide", "eye-off");
             } else {
-                input.type = 'password';
-                icon.setAttribute('data-lucide', 'eye');
+                input.type = "password";
+                icon.setAttribute("data-lucide", "eye");
             }
             lucide.createIcons();
         }
 
         function hideSitePasswordError() {
-            document.getElementById('sitePasswordError').classList.add('hidden');
-            document.getElementById('sitePasswordInput').classList.remove('border-red-500', 'focus:ring-red-500', 'focus:border-red-500');
+            document.getElementById("sitePasswordError").classList.add("hidden");
+            document.getElementById("sitePasswordInput").classList.remove("border-red-500", "focus:ring-red-500", "focus:border-red-500");
         }
 
-        // ================= INISIALISASI APLIKASI =================
+        // ================= INISIALISASI & DATA =================
         async function initApp() {
             setupDragAndDrop();
             updateAdminLockUI();
             try {
                 await fetchAssetsFromSupabase();
             } catch (error) {
-                console.error('Ralat memuatkan aset dari Supabase:', error);
-                loadDataset([], 'Supabase tidak dapat dicapai', 'amber');
-                showToast('Gagal memuatkan rekod Supabase. Pastikan SQL dan polisi RLS telah dipasang.', 'error');
+                console.error("Ralat memuatkan aset dari Supabase:", error);
+                loadDataset([], "Supabase tidak dapat dicapai", "amber");
+                showToast("Gagal memuatkan rekod Supabase. Pastikan SQL dan polisi RLS telah dipasang.", "error");
             }
         }
 
         async function fetchAssetsFromSupabase() {
             const { data, error } = await supabaseClient
-                .from('aset_ict')
-                .select('id, record_key, kategori, nama_pengguna, lokasi, model, no_aset, serial_number, hostname_ip, spesifikasi_peralatan, updated_at, lastupdate_by')
-                .is('deleted_at', null)
-                .order('kategori', { ascending: true })
-                .order('lokasi', { ascending: true })
+                .from("aset_ict")
+                .select("id, record_key, kategori, nama_pengguna, lokasi, model, no_aset, serial_number, hostname_ip, spesifikasi_peralatan, updated_at, lastupdate_by")
+                .is("deleted_at", null)
+                .order("kategori", { ascending: true })
+                .order("lokasi", { ascending: true })
                 .range(0, 4999);
             if (error) throw error;
             const mapped = (data || []).map(row => ({
                 id: row.id,
                 recordKey: row.record_key,
-                kategori: row.kategori || '',
-                namaPengguna: row.nama_pengguna || '',
-                lokasi: row.lokasi || '',
-                model: row.model || '',
-                noAset: row.no_aset || '',
-                serialNumber: row.serial_number || '',
-                hostnameIp: row.hostname_ip || '',
-                spesifikasi: row.spesifikasi_peralatan || '',
-                updatedAt: row.updated_at || '',
-                lastupdateBy: row.lastupdate_by || ''
+                kategori: row.kategori || "",
+                namaPengguna: row.nama_pengguna || "",
+                lokasi: row.lokasi || "",
+                model: row.model || "",
+                noAset: row.no_aset || "",
+                serialNumber: row.serial_number || "",
+                hostnameIp: row.hostname_ip || "",
+                spesifikasi: row.spesifikasi_peralatan || "",
+                updatedAt: row.updated_at || "",
+                lastupdateBy: row.lastupdate_by || ""
             }));
-            loadDataset(mapped, 'Supabase Database', 'blue');
+            loadDataset(mapped, "Supabase Database", "blue");
         }
 
-        // ================= PENGURUSAN DATA =================
-        function loadDataset(data, sourceName, indicatorColor = 'emerald') {
+        function loadDataset(data, sourceName, indicatorColor = "emerald") {
             allAssets = data;
             updateDataSourceBadge(sourceName, indicatorColor);
             populateLocationDropdown();
@@ -1107,98 +982,79 @@
         }
 
         function updateDataSourceBadge(label, color) {
-            const labelEl = document.getElementById('dataSourceLabel');
-            const dotEl = document.getElementById('dataSourceIndicator');
+            const labelEl = document.getElementById("dataSourceLabel");
+            const dotEl = document.getElementById("dataSourceIndicator");
             labelEl.textContent = `Sumber: ${label}`;
-            
-            dotEl.className = 'inline-block w-2 h-2 rounded-full';
-            if (color === 'blue') dotEl.classList.add('bg-blue-500');
-            else if (color === 'amber') dotEl.classList.add('bg-amber-500');
-            else dotEl.classList.add('bg-emerald-500');
+            dotEl.className = "inline-block w-2 h-2 rounded-full";
+            if (color === "blue") dotEl.classList.add("bg-blue-500");
+            else if (color === "amber") dotEl.classList.add("bg-amber-500");
+            else dotEl.classList.add("bg-emerald-500");
         }
 
         function updateSummaryCards() {
-            const total = allAssets.length;
-            const komputer = allAssets.filter(a => a.kategori === 'Komputer').length;
-            const laptop = allAssets.filter(a => a.kategori === 'Laptop').length;
-            const pencetak = allAssets.filter(a => a.kategori === 'Pencetak').length;
-
-            document.getElementById('count-total').textContent = total;
-            document.getElementById('count-komputer').textContent = komputer;
-            document.getElementById('count-laptop').textContent = laptop;
-            document.getElementById('count-pencetak').textContent = pencetak;
+            document.getElementById("count-total").textContent = allAssets.length;
+            document.getElementById("count-komputer").textContent = allAssets.filter(a => a.kategori === "Komputer").length;
+            document.getElementById("count-laptop").textContent = allAssets.filter(a => a.kategori === "Laptop").length;
+            document.getElementById("count-pencetak").textContent = allAssets.filter(a => a.kategori === "Pencetak").length;
         }
 
         function populateLocationDropdown() {
-            const select = document.getElementById('locationFilter');
+            const select = document.getElementById("locationFilter");
             const currentVal = select.value;
             const locations = [...new Set(allAssets.map(a => a.lokasi).filter(Boolean))].sort();
-
             select.innerHTML = '<option value="Semua">Semua Lokasi</option>';
             locations.forEach(loc => {
-                const opt = document.createElement('option');
+                const opt = document.createElement("option");
                 opt.value = loc;
                 opt.textContent = loc;
                 select.appendChild(opt);
             });
-
-            if (locations.includes(currentVal)) {
-                select.value = currentVal;
-            }
+            if (locations.includes(currentVal)) select.value = currentVal;
         }
 
         // ================= PENAPISAN & CARIAN =================
         function filterByCategoryCard(category) {
-            document.getElementById('categoryFilter').value = category;
+            document.getElementById("categoryFilter").value = category;
             applyFilters();
         }
 
         function updateActiveCardUI(activeCategory) {
-            const cards = ['Semua', 'Komputer', 'Laptop', 'Pencetak'];
+            const cards = ["Semua", "Komputer", "Laptop", "Pencetak"];
             const borderColors = {
-                'Semua': 'border-blue-500',
-                'Komputer': 'border-indigo-500',
-                'Laptop': 'border-emerald-500',
-                'Pencetak': 'border-amber-500'
+                "Semua": "border-blue-500",
+                "Komputer": "border-indigo-500",
+                "Laptop": "border-emerald-500",
+                "Pencetak": "border-amber-500"
             };
-
             cards.forEach(cat => {
                 const el = document.getElementById(`card-${cat}`);
-                el.classList.remove('border-blue-500', 'border-indigo-500', 'border-emerald-500', 'border-amber-500', 'border-transparent');
-                if (cat === activeCategory) {
-                    el.classList.add(borderColors[cat]);
-                } else {
-                    el.classList.add('border-transparent');
-                }
+                el.classList.remove("border-blue-500", "border-indigo-500", "border-emerald-500", "border-amber-500", "border-transparent");
+                el.classList.add(cat === activeCategory ? borderColors[cat] : "border-transparent");
             });
         }
 
         function applyFilters() {
-            const searchQuery = document.getElementById('searchInput').value.trim().toLowerCase();
-            const category = document.getElementById('categoryFilter').value;
-            const location = document.getElementById('locationFilter').value;
+            const searchQuery = document.getElementById("searchInput").value.trim().toLowerCase();
+            const category = document.getElementById("categoryFilter").value;
+            const location = document.getElementById("locationFilter").value;
 
-            const clearBtn = document.getElementById('clearSearchBtn');
-            clearBtn.classList.toggle('hidden', searchQuery.length === 0);
-
+            document.getElementById("clearSearchBtn").classList.toggle("hidden", searchQuery.length === 0);
             updateActiveCardUI(category);
 
             filteredAssets = allAssets.filter(item => {
-                const matchesCategory = category === 'Semua' || item.kategori === category;
-                const matchesLocation = location === 'Semua' || item.lokasi === location;
-                
+                const matchesCategory = category === "Semua" || item.kategori === category;
+                const matchesLocation = location === "Semua" || item.lokasi === location;
                 if (!matchesCategory || !matchesLocation) return false;
                 if (!searchQuery) return true;
-
                 return (
-                    (item.namaPengguna || '').toLowerCase().includes(searchQuery) ||
-                    (item.lokasi || '').toLowerCase().includes(searchQuery) ||
-                    (item.model || '').toLowerCase().includes(searchQuery) ||
-                    (item.noAset || '').toLowerCase().includes(searchQuery) ||
-                    (item.serialNumber || '').toLowerCase().includes(searchQuery) ||
-                    (item.hostnameIp || '').toLowerCase().includes(searchQuery) ||
-                    (item.spesifikasi || '').toLowerCase().includes(searchQuery) ||
-                    (item.kategori || '').toLowerCase().includes(searchQuery)
+                    (item.namaPengguna || "").toLowerCase().includes(searchQuery) ||
+                    (item.lokasi || "").toLowerCase().includes(searchQuery) ||
+                    (item.model || "").toLowerCase().includes(searchQuery) ||
+                    (item.noAset || "").toLowerCase().includes(searchQuery) ||
+                    (item.serialNumber || "").toLowerCase().includes(searchQuery) ||
+                    (item.hostnameIp || "").toLowerCase().includes(searchQuery) ||
+                    (item.spesifikasi || "").toLowerCase().includes(searchQuery) ||
+                    (item.kategori || "").toLowerCase().includes(searchQuery)
                 );
             });
 
@@ -1208,17 +1064,17 @@
         }
 
         function updateSupervisionBanner(searchQuery) {
-            const banner = document.getElementById('supervisionBanner');
-            const textEl = document.getElementById('supervisionText');
-            const breakdownEl = document.getElementById('supervisionBreakdown');
+            const banner = document.getElementById("supervisionBanner");
+            const textEl = document.getElementById("supervisionText");
+            const breakdownEl = document.getElementById("supervisionBreakdown");
 
             if (!searchQuery || filteredAssets.length === 0) {
-                banner.classList.add('hidden');
+                banner.classList.add("hidden");
                 return;
             }
 
             const uniqueUsers = [...new Set(filteredAssets.map(a => a.namaPengguna).filter(Boolean))];
-            const rawQuery = document.getElementById('searchInput').value.trim();
+            const rawQuery = document.getElementById("searchInput").value.trim();
 
             if (uniqueUsers.length === 1) {
                 textEl.innerHTML = `Menunjukkan <strong>${filteredAssets.length} peralatan</strong> di bawah seliaan <strong>${escapeHtml(uniqueUsers[0])}</strong>.`;
@@ -1226,108 +1082,99 @@
                 textEl.innerHTML = `Menunjukkan <strong>${filteredAssets.length} peralatan</strong> sepadan dengan carian "<strong>${escapeHtml(rawQuery)}</strong>" (${uniqueUsers.length} pengguna).`;
             }
 
-            const cKomp = filteredAssets.filter(a => a.kategori === 'Komputer').length;
-            const cLap = filteredAssets.filter(a => a.kategori === 'Laptop').length;
-            const cPen = filteredAssets.filter(a => a.kategori === 'Pencetak').length;
+            const cKomp = filteredAssets.filter(a => a.kategori === "Komputer").length;
+            const cLap = filteredAssets.filter(a => a.kategori === "Laptop").length;
+            const cPen = filteredAssets.filter(a => a.kategori === "Pencetak").length;
 
-            let badges = '';
+            let badges = "";
             if (cKomp > 0) badges += `<span class="px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-800">${cKomp} Komputer</span>`;
             if (cLap > 0) badges += `<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">${cLap} Laptop</span>`;
             if (cPen > 0) badges += `<span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">${cPen} Pencetak</span>`;
 
             breakdownEl.innerHTML = badges;
-            banner.classList.remove('hidden');
+            banner.classList.remove("hidden");
         }
 
         function clearSearchInput() {
-            document.getElementById('searchInput').value = '';
+            document.getElementById("searchInput").value = "";
             applyFilters();
-            document.getElementById('searchInput').focus();
+            document.getElementById("searchInput").focus();
         }
 
         function resetAllFilters() {
-            document.getElementById('searchInput').value = '';
-            document.getElementById('categoryFilter').value = 'Semua';
-            document.getElementById('locationFilter').value = 'Semua';
+            document.getElementById("searchInput").value = "";
+            document.getElementById("categoryFilter").value = "Semua";
+            document.getElementById("locationFilter").value = "Semua";
             applyFilters();
         }
 
-        // ================= EXPORT EXCEL, EXPORT PDF & CETAK =================
+        // ================= EXPORT EXCEL, PDF & CETAK =================
         function getFilterSummaryText() {
-            const searchQuery = document.getElementById('searchInput').value.trim();
-            const category = document.getElementById('categoryFilter').value;
-            const location = document.getElementById('locationFilter').value;
+            const searchQuery = document.getElementById("searchInput").value.trim();
+            const category = document.getElementById("categoryFilter").value;
+            const location = document.getElementById("locationFilter").value;
             const parts = [];
-
             if (searchQuery) parts.push(`Carian: "${searchQuery}"`);
-            if (category !== 'Semua') parts.push(`Kategori: ${category}`);
-            if (location !== 'Semua') parts.push(`Lokasi: ${location}`);
-
-            return parts.length > 0 ? parts.join(' | ') : 'Semua Rekod Peralatan';
+            if (category !== "Semua") parts.push(`Kategori: ${category}`);
+            if (location !== "Semua") parts.push(`Lokasi: ${location}`);
+            return parts.length > 0 ? parts.join(" | ") : "Semua Rekod Peralatan";
         }
 
         function getTimestampFilename(prefix, ext) {
             const now = new Date();
-            const pad = n => String(n).padStart(2, '0');
+            const pad = n => String(n).padStart(2, "0");
             const stamp = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}`;
             return `${prefix}_${stamp}.${ext}`;
         }
 
         function exportToExcel() {
             if (filteredAssets.length === 0) {
-                showToast('Tiada rekod untuk dieksport ke Excel.', 'error');
+                showToast("Tiada rekod untuk dieksport ke Excel.", "error");
                 return;
             }
 
             const exportRows = filteredAssets.map((item, idx) => ({
-                'Bil.': idx + 1,
-                'Kategori': item.kategori || '-',
-                'Nama Pengguna': item.namaPengguna || '-',
-                'Lokasi': item.lokasi || '-',
-                'Model': item.model || '-',
-                'No. Aset': item.noAset || '-',
-                'Serial Number': item.serialNumber || '-',
-                'Hostname / IP Address': item.hostnameIp || '-',
-                'Spesifikasi Peralatan': item.spesifikasi || '-',
-                'Last Update By': item.lastupdateBy || '-'
+                "Bil.": idx + 1,
+                "Kategori": sanitizeSpreadsheetCell(item.kategori || "-"),
+                "Nama Pengguna": sanitizeSpreadsheetCell(item.namaPengguna || "-"),
+                "Lokasi": sanitizeSpreadsheetCell(item.lokasi || "-"),
+                "Model": sanitizeSpreadsheetCell(item.model || "-"),
+                "No. Aset": sanitizeSpreadsheetCell(item.noAset || "-"),
+                "Serial Number": sanitizeSpreadsheetCell(item.serialNumber || "-"),
+                "Hostname / IP Address": sanitizeSpreadsheetCell(item.hostnameIp || "-"),
+                "Spesifikasi Peralatan": sanitizeSpreadsheetCell(item.spesifikasi || "-"),
+                "Last Update By": sanitizeSpreadsheetCell(item.lastupdateBy || "-")
             }));
 
             const worksheet = XLSX.utils.json_to_sheet(exportRows);
-            worksheet['!cols'] = [
-                { wch: 6 },
-                { wch: 14 },
-                { wch: 28 },
-                { wch: 30 },
-                { wch: 26 },
-                { wch: 22 },
-                { wch: 20 },
-                { wch: 26 },
-                { wch: 45 }
+            worksheet["!cols"] = [
+                { wch: 6 }, { wch: 14 }, { wch: 28 }, { wch: 30 },
+                { wch: 26 }, { wch: 22 }, { wch: 20 }, { wch: 26 },
+                { wch: 45 }, { wch: 28 }
             ];
 
             const workbook = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(workbook, worksheet, 'Aset ICT PKB Mukah');
-            XLSX.writeFile(workbook, getTimestampFilename('Aset_ICT_PKB_Mukah', 'xlsx'));
-            showToast(`Berjaya mengeksport ${filteredAssets.length} rekod ke fail Excel.`, 'success');
+            XLSX.utils.book_append_sheet(workbook, worksheet, "Aset ICT PKB Mukah");
+            XLSX.writeFile(workbook, getTimestampFilename("Aset_ICT_PKB_Mukah", "xlsx"));
+            showToast(`Berjaya mengeksport ${filteredAssets.length} rekod ke fail Excel.`, "success");
         }
 
         function exportToPDF() {
             if (filteredAssets.length === 0) {
-                showToast('Tiada rekod untuk dieksport ke PDF.', 'error');
+                showToast("Tiada rekod untuk dieksport ke PDF.", "error");
                 return;
             }
 
             const { jsPDF } = window.jspdf;
-            const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
-
-            const dateStr = new Date().toLocaleString('ms-MY', {
-                day: '2-digit', month: '2-digit', year: 'numeric',
-                hour: '2-digit', minute: '2-digit'
+            const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+            const dateStr = new Date().toLocaleString("ms-MY", {
+                day: "2-digit", month: "2-digit", year: "numeric",
+                hour: "2-digit", minute: "2-digit"
             });
 
             doc.setFontSize(14);
             doc.setTextColor(15, 23, 42);
-            doc.text('Sistem Paparan Aset ICT PKB Mukah', 14, 15);
+            doc.text("Sistem Paparan Aset ICT PKB Mukah", 14, 15);
 
             doc.setFontSize(9);
             doc.setTextColor(71, 85, 105);
@@ -1335,47 +1182,31 @@
 
             const tableRows = filteredAssets.map((item, idx) => [
                 idx + 1,
-                item.kategori || '-',
-                item.namaPengguna || '-',
-                item.lokasi || '-',
-                item.model || '-',
-                item.noAset || '-',
-                item.serialNumber || '-',
-                item.hostnameIp || '-',
-                item.spesifikasi || '-'
+                item.kategori || "-",
+                item.namaPengguna || "-",
+                item.lokasi || "-",
+                item.model || "-",
+                item.noAset || "-",
+                item.serialNumber || "-",
+                item.hostnameIp || "-",
+                item.spesifikasi || "-"
             ]);
 
             doc.autoTable({
                 startY: 26,
                 head: [[
-                    'Bil.', 'Kategori', 'Nama Pengguna', 'Lokasi', 'Model',
-                    'No. Aset', 'Serial Number', 'Hostname / IP', 'Spesifikasi Peralatan'
+                    "Bil.", "Kategori", "Nama Pengguna", "Lokasi", "Model",
+                    "No. Aset", "Serial Number", "Hostname / IP", "Spesifikasi Peralatan"
                 ]],
                 body: tableRows,
-                styles: {
-                    fontSize: 7.5,
-                    cellPadding: 2.2,
-                    textColor: [30, 41, 59],
-                    overflow: 'linebreak'
-                },
-                headStyles: {
-                    fillColor: [37, 99, 235],
-                    textColor: 255,
-                    fontStyle: 'bold'
-                },
-                alternateRowStyles: {
-                    fillColor: [248, 250, 252]
-                },
+                styles: { fontSize: 7.5, cellPadding: 2.2, textColor: [30, 41, 59], overflow: "linebreak" },
+                headStyles: { fillColor: [37, 99, 235], textColor: 255, fontStyle: "bold" },
+                alternateRowStyles: { fillColor: [248, 250, 252] },
                 columnStyles: {
-                    0: { cellWidth: 10, halign: 'center' },
-                    1: { cellWidth: 18 },
-                    2: { cellWidth: 34 },
-                    3: { cellWidth: 34 },
-                    4: { cellWidth: 30 },
-                    5: { cellWidth: 28 },
-                    6: { cellWidth: 26 },
-                    7: { cellWidth: 30 },
-                    8: { cellWidth: 'auto' }
+                    0: { cellWidth: 10, halign: "center" },
+                    1: { cellWidth: 18 }, 2: { cellWidth: 34 }, 3: { cellWidth: 34 },
+                    4: { cellWidth: 30 }, 5: { cellWidth: 28 }, 6: { cellWidth: 26 },
+                    7: { cellWidth: 30 }, 8: { cellWidth: "auto" }
                 },
                 didDrawPage: function(data) {
                     const pageCount = doc.internal.getNumberOfPages();
@@ -1385,31 +1216,28 @@
                         `Halaman ${data.pageNumber} daripada ${pageCount}`,
                         doc.internal.pageSize.getWidth() - 14,
                         doc.internal.pageSize.getHeight() - 8,
-                        { align: 'right' }
+                        { align: "right" }
                     );
                 }
             });
 
-            doc.save(getTimestampFilename('Aset_ICT_PKB_Mukah', 'pdf'));
-            showToast(`Berjaya mengeksport ${filteredAssets.length} rekod ke fail PDF.`, 'success');
+            doc.save(getTimestampFilename("Aset_ICT_PKB_Mukah", "pdf"));
+            showToast(`Berjaya mengeksport ${filteredAssets.length} rekod ke fail PDF.`, "success");
         }
 
         function printFilteredAssets() {
             if (filteredAssets.length === 0) {
-                showToast('Tiada rekod untuk dicetak.', 'error');
+                showToast("Tiada rekod untuk dicetak.", "error");
                 return;
             }
-
-            const dateStr = new Date().toLocaleString('ms-MY', {
-                day: '2-digit', month: '2-digit', year: 'numeric',
-                hour: '2-digit', minute: '2-digit'
+            const dateStr = new Date().toLocaleString("ms-MY", {
+                day: "2-digit", month: "2-digit", year: "numeric",
+                hour: "2-digit", minute: "2-digit"
             });
-
-            document.getElementById('printMetaInfo').textContent =
+            document.getElementById("printMetaInfo").textContent =
                 `Tapisan: ${getFilterSummaryText()}  |  Jumlah Rekod: ${filteredAssets.length}  |  Tarikh Cetak: ${dateStr}`;
 
-            const printBody = document.getElementById('printTableBody');
-            printBody.innerHTML = filteredAssets.map((item, idx) => `
+            document.getElementById("printTableBody").innerHTML = filteredAssets.map((item, idx) => `
                 <tr>
                     <td>${idx + 1}</td>
                     <td>${escapeHtml(item.kategori)}</td>
@@ -1421,15 +1249,14 @@
                     <td>${escapeHtml(item.hostnameIp)}</td>
                     <td>${escapeHtml(item.spesifikasi)}</td>
                 </tr>
-            `).join('');
+            `).join("");
 
             window.print();
         }
 
         // ================= PAPARAN JADUAL & HALAMAN =================
         function changePageSize() {
-            const select = document.getElementById('pageSizeSelect');
-            pageSize = parseInt(select.value, 10) || 10;
+            pageSize = parseInt(document.getElementById("pageSizeSelect").value, 10) || 10;
             currentPage = 1;
             renderTable();
         }
@@ -1442,18 +1269,17 @@
         }
 
         function renderTable() {
-            const tbody = document.getElementById('assetTableBody');
-            const emptyState = document.getElementById('emptyState');
-            const countLabel = document.getElementById('tableResultCount');
-            const paginationControls = document.getElementById('paginationControls');
-
+            const tbody = document.getElementById("assetTableBody");
+            const emptyState = document.getElementById("emptyState");
+            const countLabel = document.getElementById("tableResultCount");
+            const paginationControls = document.getElementById("paginationControls");
             const totalFiltered = filteredAssets.length;
 
             if (totalFiltered === 0) {
                 countLabel.textContent = `Memaparkan 0 daripada ${allAssets.length} rekod`;
-                tbody.innerHTML = '';
-                emptyState.classList.remove('hidden');
-                paginationControls.classList.add('hidden');
+                tbody.innerHTML = "";
+                emptyState.classList.remove("hidden");
+                paginationControls.classList.add("hidden");
                 return;
             }
 
@@ -1465,14 +1291,13 @@
             const pageItems = filteredAssets.slice(startIndex, endIndex);
 
             countLabel.textContent = `Memaparkan ${startIndex + 1}–${endIndex} daripada ${totalFiltered} rekod`;
+            emptyState.classList.add("hidden");
 
-            emptyState.classList.add('hidden');
             tbody.innerHTML = pageItems.map((item, idx) => {
                 const actualIndex = startIndex + idx;
-                const badge = getCategoryBadgeHtml(item.kategori);
                 return `
                     <tr onclick="openDetailModal(${actualIndex})" class="hover:bg-blue-50/60 cursor-pointer transition-colors group">
-                        <td class="py-3.5 px-4 whitespace-nowrap">${badge}</td>
+                        <td class="py-3.5 px-4 whitespace-nowrap">${getCategoryBadgeHtml(item.kategori)}</td>
                         <td class="py-3.5 px-4 font-medium text-slate-900 whitespace-nowrap">${escapeHtml(item.namaPengguna)}</td>
                         <td class="py-3.5 px-4 text-slate-600 whitespace-nowrap">${escapeHtml(item.lokasi)}</td>
                         <td class="py-3.5 px-4 text-slate-800 font-medium whitespace-nowrap">${escapeHtml(item.model)}</td>
@@ -1480,85 +1305,62 @@
                         <td class="py-3.5 px-4 font-mono text-xs text-slate-600 whitespace-nowrap">${escapeHtml(item.serialNumber)}</td>
                         <td class="py-3.5 px-4 font-mono text-xs text-blue-700 whitespace-nowrap">${escapeHtml(item.hostnameIp)}</td>
                         <td class="py-3.5 px-4 text-xs text-slate-600 max-w-xs truncate" title="${escapeHtml(item.spesifikasi)}">${escapeHtml(item.spesifikasi)}</td>
-                        <td class="py-3.5 px-4 text-xs text-slate-600 whitespace-nowrap">${escapeHtml(item.lastupdateBy || '-')}</td>
+                        <td class="py-3.5 px-4 text-xs text-slate-600 whitespace-nowrap">${escapeHtml(item.lastupdateBy || "-")}</td>
                     </tr>
                 `;
-            }).join('');
+            }).join("");
 
             renderPagination(totalPages);
             lucide.createIcons();
         }
 
         function renderPagination(totalPages) {
-            const paginationControls = document.getElementById('paginationControls');
-            const infoEl = document.getElementById('paginationInfo');
-            const buttonsEl = document.getElementById('paginationButtons');
+            const paginationControls = document.getElementById("paginationControls");
+            const infoEl = document.getElementById("paginationInfo");
+            const buttonsEl = document.getElementById("paginationButtons");
 
-            paginationControls.classList.remove('hidden');
+            paginationControls.classList.remove("hidden");
             infoEl.textContent = `Halaman ${currentPage} daripada ${totalPages}`;
 
-            let html = '';
-
+            let html = "";
             const prevDisabled = currentPage === 1;
-            html += `
-                <button onclick="goToPage(${currentPage - 1})" ${prevDisabled ? 'disabled' : ''} class="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors ${prevDisabled ? 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'}">
-                    <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
-                    <span>Sebelumnya</span>
-                </button>
-            `;
+            html += `<button onclick="goToPage(${currentPage - 1})" ${prevDisabled ? "disabled" : ""} class="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors ${prevDisabled ? "bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed" : "bg-white text-slate-700 border-slate-300 hover:bg-slate-100"}"><i data-lucide="chevron-left" class="w-3.5 h-3.5"></i><span>Sebelumnya</span></button>`;
 
             const pagesToShow = [];
             for (let i = 1; i <= totalPages; i++) {
                 if (i === 1 || i === totalPages || (i >= currentPage - 1 && i <= currentPage + 1)) {
                     pagesToShow.push(i);
-                } else if (pagesToShow[pagesToShow.length - 1] !== '...') {
-                    pagesToShow.push('...');
+                } else if (pagesToShow[pagesToShow.length - 1] !== "...") {
+                    pagesToShow.push("...");
                 }
             }
 
             pagesToShow.forEach(p => {
-                if (p === '...') {
+                if (p === "...") {
                     html += `<span class="px-2 py-1 text-xs text-slate-400">...</span>`;
                 } else {
                     const isActive = p === currentPage;
-                    html += `
-                        <button onclick="goToPage(${p})" class="min-w-[32px] px-2.5 py-1.5 text-xs font-semibold rounded-lg border transition-colors ${isActive ? 'bg-blue-600 text-white border-blue-600 shadow-sm' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'}">
-                            ${p}
-                        </button>
-                    `;
+                    html += `<button onclick="goToPage(${p})" class="min-w-[32px] px-2.5 py-1.5 text-xs font-semibold rounded-lg border transition-colors ${isActive ? "bg-blue-600 text-white border-blue-600 shadow-sm" : "bg-white text-slate-700 border-slate-300 hover:bg-slate-100"}">${p}</button>`;
                 }
             });
 
             const nextDisabled = currentPage === totalPages;
-            html += `
-                <button onclick="goToPage(${currentPage + 1})" ${nextDisabled ? 'disabled' : ''} class="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors ${nextDisabled ? 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'}">
-                    <span>Seterusnya</span>
-                    <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
-                </button>
-            `;
+            html += `<button onclick="goToPage(${currentPage + 1})" ${nextDisabled ? "disabled" : ""} class="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors ${nextDisabled ? "bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed" : "bg-white text-slate-700 border-slate-300 hover:bg-slate-100"}"><span>Seterusnya</span><i data-lucide="chevron-right" class="w-3.5 h-3.5"></i></button>`;
 
             buttonsEl.innerHTML = html;
         }
 
         function getCategoryBadgeHtml(kategori) {
-            if (kategori === 'Komputer') {
-                return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
-                    <i data-lucide="monitor" class="w-3.5 h-3.5"></i> Komputer
-                </span>`;
+            if (kategori === "Komputer") {
+                return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200"><i data-lucide="monitor" class="w-3.5 h-3.5"></i> Komputer</span>`;
             }
-            if (kategori === 'Laptop') {
-                return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                    <i data-lucide="laptop" class="w-3.5 h-3.5"></i> Laptop
-                </span>`;
+            if (kategori === "Laptop") {
+                return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200"><i data-lucide="laptop" class="w-3.5 h-3.5"></i> Laptop</span>`;
             }
-            if (kategori === 'Pencetak') {
-                return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">
-                    <i data-lucide="printer" class="w-3.5 h-3.5"></i> Pencetak
-                </span>`;
+            if (kategori === "Pencetak") {
+                return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200"><i data-lucide="printer" class="w-3.5 h-3.5"></i> Pencetak</span>`;
             }
-            return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200">
-                ${escapeHtml(kategori)}
-            </span>`;
+            return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200">${escapeHtml(kategori)}</span>`;
         }
 
         // ================= MODAL BUTIRAN PERALATAN =================
@@ -1566,113 +1368,109 @@
             const item = filteredAssets[index];
             if (!item) return;
             currentDetailAssetId = item.id || null;
-            document.getElementById('detailAdminActions').classList.toggle('hidden', !canManageAssetsUnlocked || !currentDetailAssetId);
+            document.getElementById("detailAdminActions").classList.toggle("hidden", !canManageAssetsUnlocked || !currentDetailAssetId);
 
-            document.getElementById('detailModalTitle').textContent = item.model || '-';
-            document.getElementById('modalUser').textContent = item.namaPengguna || '-';
-            document.getElementById('modalLocation').textContent = item.lokasi || '-';
-            document.getElementById('modalAssetNo').textContent = item.noAset || '-';
-            document.getElementById('modalSerial').textContent = item.serialNumber || '-';
-            document.getElementById('modalHostIp').textContent = item.hostnameIp || '-';
-            document.getElementById('modalSpecs').textContent = item.spesifikasi || '-';
-            document.getElementById('modalLastUpdateBy').textContent = item.lastupdateBy || '-';
+            document.getElementById("detailModalTitle").textContent = item.model || "-";
+            document.getElementById("modalUser").textContent = item.namaPengguna || "-";
+            document.getElementById("modalLocation").textContent = item.lokasi || "-";
+            document.getElementById("modalAssetNo").textContent = item.noAset || "-";
+            document.getElementById("modalSerial").textContent = item.serialNumber || "-";
+            document.getElementById("modalHostIp").textContent = item.hostnameIp || "-";
+            document.getElementById("modalSpecs").textContent = item.spesifikasi || "-";
+            document.getElementById("modalLastUpdateBy").textContent = item.lastupdateBy || "-";
 
-            const badgeEl = document.getElementById('modalCategoryBadge');
-            const iconBox = document.getElementById('modalCategoryIcon');
-            badgeEl.textContent = item.kategori || 'Lain-lain';
+            const badgeEl = document.getElementById("modalCategoryBadge");
+            const iconBox = document.getElementById("modalCategoryIcon");
+            badgeEl.textContent = item.kategori || "Lain-lain";
 
-            if (item.kategori === 'Komputer') {
-                badgeEl.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800';
-                iconBox.className = 'p-2.5 rounded-xl bg-indigo-50 text-indigo-600';
+            if (item.kategori === "Komputer") {
+                badgeEl.className = "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800";
+                iconBox.className = "p-2.5 rounded-xl bg-indigo-50 text-indigo-600";
                 iconBox.innerHTML = '<i data-lucide="monitor" class="w-6 h-6"></i>';
-            } else if (item.kategori === 'Laptop') {
-                badgeEl.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800';
-                iconBox.className = 'p-2.5 rounded-xl bg-emerald-50 text-emerald-600';
+            } else if (item.kategori === "Laptop") {
+                badgeEl.className = "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800";
+                iconBox.className = "p-2.5 rounded-xl bg-emerald-50 text-emerald-600";
                 iconBox.innerHTML = '<i data-lucide="laptop" class="w-6 h-6"></i>';
             } else {
-                badgeEl.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800';
-                iconBox.className = 'p-2.5 rounded-xl bg-amber-50 text-amber-600';
+                badgeEl.className = "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800";
+                iconBox.className = "p-2.5 rounded-xl bg-amber-50 text-amber-600";
                 iconBox.innerHTML = '<i data-lucide="printer" class="w-6 h-6"></i>';
             }
 
-            const filterUserBtn = document.getElementById('modalFilterUserBtn');
-            filterUserBtn.onclick = () => {
-                document.getElementById('searchInput').value = item.namaPengguna || '';
-                document.getElementById('categoryFilter').value = 'Semua';
-                document.getElementById('locationFilter').value = 'Semua';
+            document.getElementById("modalFilterUserBtn").onclick = () => {
+                document.getElementById("searchInput").value = item.namaPengguna || "";
+                document.getElementById("categoryFilter").value = "Semua";
+                document.getElementById("locationFilter").value = "Semua";
                 applyFilters();
                 closeDetailModal();
             };
 
-            document.getElementById('detailModal').classList.remove('hidden');
+            document.getElementById("detailModal").classList.remove("hidden");
             lucide.createIcons();
         }
 
         function closeDetailModal() {
-            document.getElementById('detailModal').classList.add('hidden');
+            document.getElementById("detailModal").classList.add("hidden");
         }
 
         function copyField(elementId, label) {
             const text = document.getElementById(elementId).textContent;
-            if (!text || text === '-') return;
-
-            const textarea = document.createElement('textarea');
+            if (!text || text === "-") return;
+            const textarea = document.createElement("textarea");
             textarea.value = text;
-            textarea.style.position = 'fixed';
-            textarea.style.opacity = '0';
+            textarea.style.position = "fixed";
+            textarea.style.opacity = "0";
             document.body.appendChild(textarea);
             textarea.select();
             try {
-                document.execCommand('copy');
-                showToast(`${label} berjaya disalin!`, 'success');
-            } catch (err) {
-                showToast(`Gagal menyalin ${label}.`, 'error');
+                document.execCommand("copy");
+                showToast(`${label} berjaya disalin!`, "success");
+            } catch {
+                showToast(`Gagal menyalin ${label}.`, "error");
             }
             document.body.removeChild(textarea);
         }
 
         // ================= CRUD ASET (ADMIN + STAFF) =================
         async function requireAdminForAssetWrite() {
-            const role = await getCurrentUserRole();
-            if (!['admin', 'staff'].includes(role)) {
-                canManageAssetsUnlocked = false;
-                updateAdminLockUI();
-                throw new Error('Akses ditolak. Hanya Admin dan Staff boleh mengurus aset.');
-            }
+            await assertRole(
+                ALLOWED_ROLES_WRITE,
+                "Akses ditolak. Hanya Admin dan Staff boleh mengurus aset."
+            );
             canManageAssetsUnlocked = true;
         }
 
         function openAssetForm(item = null) {
             if (!canManageAssetsUnlocked) {
                 openPasswordModal();
-                showToast('Sahkan akaun Admin atau Staff untuk mengurus rekod aset.', 'error');
+                showToast("Sahkan akaun Admin atau Staff untuk mengurus rekod aset.", "error");
                 return;
             }
-            document.getElementById('assetForm').reset();
-            document.getElementById('assetFormId').value = item?.id || '';
-            document.getElementById('assetKategori').value = item?.kategori || '';
-            document.getElementById('assetNamaPengguna').value = item?.namaPengguna || '';
-            document.getElementById('assetLokasi').value = item?.lokasi || '';
-            document.getElementById('assetModel').value = item?.model || '';
-            document.getElementById('assetNoAset').value = item?.noAset || '';
-            document.getElementById('assetSerial').value = item?.serialNumber || '';
-            document.getElementById('assetHostIp').value = item?.hostnameIp || '';
-            document.getElementById('assetSpecs').value = item?.spesifikasi || '';
-            document.getElementById('assetFormTitle').textContent = item ? 'Kemaskini Maklumat Aset' : 'Tambah Aset Baharu';
-            document.getElementById('saveAssetBtn').querySelector('span').textContent = item ? 'Simpan Kemaskini' : 'Simpan Rekod';
-            document.getElementById('assetFormModal').classList.remove('hidden');
+            document.getElementById("assetForm").reset();
+            document.getElementById("assetFormId").value = item?.id || "";
+            document.getElementById("assetKategori").value = item?.kategori || "";
+            document.getElementById("assetNamaPengguna").value = item?.namaPengguna || "";
+            document.getElementById("assetLokasi").value = item?.lokasi || "";
+            document.getElementById("assetModel").value = item?.model || "";
+            document.getElementById("assetNoAset").value = item?.noAset || "";
+            document.getElementById("assetSerial").value = item?.serialNumber || "";
+            document.getElementById("assetHostIp").value = item?.hostnameIp || "";
+            document.getElementById("assetSpecs").value = item?.spesifikasi || "";
+            document.getElementById("assetFormTitle").textContent = item ? "Kemaskini Maklumat Aset" : "Tambah Aset Baharu";
+            document.getElementById("saveAssetBtn").querySelector("span").textContent = item ? "Simpan Kemaskini" : "Simpan Rekod";
+            document.getElementById("assetFormModal").classList.remove("hidden");
             lucide.createIcons();
         }
 
         function closeAssetForm() {
-            document.getElementById('assetFormModal').classList.add('hidden');
+            document.getElementById("assetFormModal").classList.add("hidden");
         }
 
         function editCurrentAsset() {
             if (!currentDetailAssetId) return;
             const item = allAssets.find(asset => String(asset.id) === String(currentDetailAssetId));
             if (!item) {
-                showToast('Rekod aset tidak ditemui. Muat semula senarai.', 'error');
+                showToast("Rekod aset tidak ditemui. Muat semula senarai.", "error");
                 return;
             }
             closeDetailModal();
@@ -1681,52 +1479,52 @@
 
         async function createRecordKey() {
             const seed = `${crypto.randomUUID()}|${Date.now()}|${Math.random()}`;
-            const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(seed));
-            return Array.from(new Uint8Array(digest)).map(byte => byte.toString(16).padStart(2, '0')).join('');
+            const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(seed));
+            return Array.from(new Uint8Array(digest)).map(byte => byte.toString(16).padStart(2, "0")).join("");
         }
 
         async function saveAsset(event) {
             event.preventDefault();
-            const button = document.getElementById('saveAssetBtn');
+            const button = document.getElementById("saveAssetBtn");
             const oldHtml = button.innerHTML;
             button.disabled = true;
-            button.innerHTML = '<span>Menyimpan...</span>';
+            button.innerHTML = "<span>Menyimpan...</span>";
             try {
                 await requireAdminForAssetWrite();
-                const id = document.getElementById('assetFormId').value;
+                const id = document.getElementById("assetFormId").value;
                 const payload = {
                     lastupdate_by: await getCurrentUserEmail(),
-                    kategori: document.getElementById('assetKategori').value,
-                    nama_pengguna: document.getElementById('assetNamaPengguna').value.trim(),
-                    lokasi: document.getElementById('assetLokasi').value.trim(),
-                    model: document.getElementById('assetModel').value.trim(),
-                    no_aset: document.getElementById('assetNoAset').value.trim(),
-                    serial_number: document.getElementById('assetSerial').value.trim(),
-                    hostname_ip: document.getElementById('assetHostIp').value.trim(),
-                    spesifikasi_peralatan: document.getElementById('assetSpecs').value.trim(),
+                    kategori: document.getElementById("assetKategori").value,
+                    nama_pengguna: document.getElementById("assetNamaPengguna").value.trim().slice(0, 200),
+                    lokasi: document.getElementById("assetLokasi").value.trim().slice(0, 250),
+                    model: document.getElementById("assetModel").value.trim().slice(0, 200),
+                    no_aset: document.getElementById("assetNoAset").value.trim().slice(0, 100),
+                    serial_number: document.getElementById("assetSerial").value.trim().slice(0, 150),
+                    hostname_ip: document.getElementById("assetHostIp").value.trim().slice(0, 200),
+                    spesifikasi_peralatan: document.getElementById("assetSpecs").value.trim().slice(0, 2000),
                     updated_at: new Date().toISOString(),
-                    sync_source: 'web'
+                    sync_source: "web"
                 };
                 if (!payload.nama_pengguna || !payload.lokasi || !payload.model || !payload.kategori) {
-                    throw new Error('Sila lengkapkan Kategori, Nama Pengguna, Lokasi dan Model.');
+                    throw new Error("Sila lengkapkan Kategori, Nama Pengguna, Lokasi dan Model.");
                 }
 
                 let result;
                 if (id) {
-                    result = await supabaseClient.from('aset_ict').update(payload).eq('id', id).is('deleted_at', null).select('id').maybeSingle();
+                    result = await supabaseClient.from("aset_ict").update(payload).eq("id", id).is("deleted_at", null).select("id").maybeSingle();
                 } else {
                     payload.record_key = await createRecordKey();
-                    result = await supabaseClient.from('aset_ict').insert(payload).select('id').single();
+                    result = await supabaseClient.from("aset_ict").insert(payload).select("id").single();
                 }
                 if (result.error) throw result.error;
-                if (id && !result.data) throw new Error('Rekod tidak dikemaskini. Rekod mungkin telah dipadam atau tiada kebenaran.');
+                if (id && !result.data) throw new Error("Rekod tidak dikemaskini. Rekod mungkin telah dipadam atau tiada kebenaran.");
                 closeAssetForm();
                 closeDetailModal();
                 await fetchAssetsFromSupabase();
-                showToast(id ? 'Maklumat aset berjaya dikemaskini.' : 'Aset baharu berjaya ditambah.', 'success');
+                showToast(id ? "Maklumat aset berjaya dikemaskini." : "Aset baharu berjaya ditambah.", "success");
             } catch (error) {
-                console.error('CRUD simpan aset:', error);
-                showToast(error.message || 'Gagal menyimpan rekod. Semak polisi RLS Supabase.', 'error');
+                console.error("CRUD simpan aset:", error);
+                showToast(error.message || "Gagal menyimpan rekod. Semak polisi RLS Supabase.", "error");
             } finally {
                 button.disabled = false;
                 button.innerHTML = oldHtml;
@@ -1737,87 +1535,72 @@
         async function deleteCurrentAsset() {
             if (!currentDetailAssetId) return;
             const item = allAssets.find(asset => String(asset.id) === String(currentDetailAssetId));
-            const label = item?.noAset || item?.model || 'rekod ini';
+            const label = item?.noAset || item?.model || "rekod ini";
             if (!confirm(`Anda pasti mahu menghapuskan aset ${label}? Rekod akan ditanda sebagai dipadam (soft delete), bukan dipadam kekal.`)) return;
             try {
                 await requireAdminForAssetWrite();
                 const now = new Date().toISOString();
                 const { data, error } = await supabaseClient
-                    .from('aset_ict')
-                    .update({ deleted_at: now, updated_at: now, lastupdate_by: await getCurrentUserEmail(), sync_source: 'web' })
-                    .eq('id', currentDetailAssetId)
-                    .is('deleted_at', null)
-                    .select('id')
+                    .from("aset_ict")
+                    .update({ deleted_at: now, updated_at: now, lastupdate_by: await getCurrentUserEmail(), sync_source: "web" })
+                    .eq("id", currentDetailAssetId)
+                    .is("deleted_at", null)
+                    .select("id")
                     .maybeSingle();
                 if (error) throw error;
-                if (!data) throw new Error('Rekod tidak dihapuskan. Rekod mungkin telah dipadam atau tiada kebenaran.');
+                if (!data) throw new Error("Rekod tidak dihapuskan. Rekod mungkin telah dipadam atau tiada kebenaran.");
                 closeDetailModal();
                 currentDetailAssetId = null;
                 await fetchAssetsFromSupabase();
-                showToast('Aset berjaya ditandakan sebagai dipadam. Penyegerakan ke Google Sheets mengikut jadual Apps Script.', 'success');
+                showToast("Aset berjaya ditandakan sebagai dipadam. Penyegerakan ke Google Sheets mengikut jadual Apps Script.", "success");
             } catch (error) {
-                console.error('CRUD hapus aset:', error);
-                showToast(error.message || 'Gagal menghapuskan aset. Semak polisi RLS Supabase.', 'error');
+                console.error("CRUD hapus aset:", error);
+                showToast(error.message || "Gagal menghapuskan aset. Semak polisi RLS Supabase.", "error");
             }
         }
 
-        // ================= PENGESAHAN KATA LALUAN PENTADBIR =================
+        // ================= PENGESAHAN PERANAN & SUMBER DATA =================
         function requestSourceAccess() {
-            if (isAdminUnlocked) {
-                openSourceModal();
-            } else {
-                openPasswordModal();
-            }
+            if (isAdminUnlocked) openSourceModal();
+            else openPasswordModal();
         }
 
         function openPasswordModal() {
-            document.getElementById('passwordErrorMsg').classList.add('hidden');
-            document.getElementById('passwordModal').classList.remove('hidden');
+            document.getElementById("passwordErrorMsg").classList.add("hidden");
+            document.getElementById("passwordModal").classList.remove("hidden");
             lucide.createIcons();
         }
 
         function closePasswordModal() {
-            document.getElementById('passwordModal').classList.add('hidden');
-        }
-
-        function hidePasswordError() {
-            document.getElementById('passwordErrorMsg').classList.add('hidden');
+            document.getElementById("passwordModal").classList.add("hidden");
         }
 
         async function verifyPassword(event) {
             event.preventDefault();
-            // Mulakan pengesahan dengan keadaan terkunci; elak akses lama kekal untuk Viewer.
             isAdminUnlocked = false;
             canManageAssetsUnlocked = false;
             updateAdminLockUI();
             try {
-                const role = await getCurrentUserRole();
-                if (role === 'admin' || role === 'staff') {
+                const role = await fetchFreshUserRole();
+                if (role === "admin" || role === "staff") {
                     canManageAssetsUnlocked = true;
-                    isAdminUnlocked = role === 'admin';
+                    isAdminUnlocked = role === "admin";
                     updateAdminLockUI();
                     closePasswordModal();
-                    if (role === 'admin') {
+                    if (role === "admin") {
                         openSourceModal();
-                        showToast('Akses Admin berjaya disahkan.', 'success');
+                        showToast("Akses Admin berjaya disahkan.", "success");
                     } else {
-                        showToast('Akses Staff berjaya disahkan. Anda boleh Tambah, Edit dan Hapus aset.', 'success');
+                        showToast("Akses Staff berjaya disahkan. Anda boleh Tambah, Edit dan Hapus aset.", "success");
                     }
                 } else {
-                    // Pastikan Viewer sentiasa kekal read-only walaupun sesi sebelumnya Admin/Staff.
-                    isAdminUnlocked = false;
-                    canManageAssetsUnlocked = false;
-                    updateAdminLockUI();
-                    const errEl = document.getElementById('passwordErrorMsg');
-                    errEl.classList.remove('hidden');
-                    errEl.querySelector('span').textContent = 'Akaun ini berperanan Viewer. Viewer hanya dibenarkan melihat dan mencari rekod.';
+                    const errEl = document.getElementById("passwordErrorMsg");
+                    errEl.classList.remove("hidden");
+                    errEl.querySelector("span").textContent = "Akaun ini berperanan Viewer. Viewer hanya dibenarkan melihat dan mencari rekod.";
                 }
             } catch (error) {
-                isAdminUnlocked = false;
-                canManageAssetsUnlocked = false;
-                updateAdminLockUI();
-                console.error('Ralat semakan peranan pengguna:', error);
-                showToast('Tidak dapat mengesahkan peranan. Akses pengurusan aset dikunci.', 'error');
+                console.error("Ralat semakan peranan pengguna:", error);
+                showToast("Tidak dapat mengesahkan peranan. Akses pengurusan aset dikunci.", "error");
             }
         }
 
@@ -1826,100 +1609,111 @@
             canManageAssetsUnlocked = false;
             updateAdminLockUI();
             closeSourceModal();
-            showToast('Sesi pengurusan aset telah dikunci semula.', 'success');
+            showToast("Sesi pengurusan aset telah dikunci semula.", "success");
         }
 
         function updateAdminLockUI() {
-            const sourceBtnIcon = document.getElementById('sourceBtnIcon');
-            const lockHeaderBtn = document.getElementById('lockSessionHeaderBtn');
+            const sourceBtnIcon = document.getElementById("sourceBtnIcon");
+            const lockHeaderBtn = document.getElementById("lockSessionHeaderBtn");
+            const addAssetBtn = document.getElementById("addAssetBtn");
 
-            const addAssetBtn = document.getElementById('addAssetBtn');
             if (isAdminUnlocked) {
-                sourceBtnIcon.setAttribute('data-lucide', 'database');
-                lockHeaderBtn.classList.remove('hidden');
+                sourceBtnIcon.setAttribute("data-lucide", "database");
+                lockHeaderBtn.classList.remove("hidden");
             } else {
-                sourceBtnIcon.setAttribute('data-lucide', 'lock');
-                lockHeaderBtn.classList.add('hidden');
+                sourceBtnIcon.setAttribute("data-lucide", "lock");
+                lockHeaderBtn.classList.add("hidden");
             }
-            if (addAssetBtn) addAssetBtn.classList.toggle('hidden', !canManageAssetsUnlocked);
-            const detailActions = document.getElementById('detailAdminActions');
-            if (detailActions) detailActions.classList.toggle('hidden', !canManageAssetsUnlocked || !currentDetailAssetId);
+            if (addAssetBtn) addAssetBtn.classList.toggle("hidden", !canManageAssetsUnlocked);
+            const detailActions = document.getElementById("detailAdminActions");
+            if (detailActions) detailActions.classList.toggle("hidden", !canManageAssetsUnlocked || !currentDetailAssetId);
             lucide.createIcons();
         }
 
-        // ================= MODAL SUMBER DATA / SPREADSHEET =================
         function openSourceModal() {
-            document.getElementById('sourceModal').classList.remove('hidden');
+            document.getElementById("sourceModal").classList.remove("hidden");
             lucide.createIcons();
         }
 
         function closeSourceModal() {
-            document.getElementById('sourceModal').classList.add('hidden');
+            document.getElementById("sourceModal").classList.add("hidden");
         }
 
         function switchSourceTab(tab) {
-            const btnG = document.getElementById('tabBtnGsheets');
-            const btnU = document.getElementById('tabBtnUpload');
-            const contentG = document.getElementById('tabContentGsheets');
-            const contentU = document.getElementById('tabContentUpload');
+            const btnG = document.getElementById("tabBtnGsheets");
+            const btnU = document.getElementById("tabBtnUpload");
+            const contentG = document.getElementById("tabContentGsheets");
+            const contentU = document.getElementById("tabContentUpload");
 
-            if (tab === 'gsheets') {
-                btnG.className = 'flex-1 py-2 px-3 text-sm font-medium rounded-lg bg-white text-blue-600 shadow-sm transition-all';
-                btnU.className = 'flex-1 py-2 px-3 text-sm font-medium rounded-lg text-slate-600 hover:text-slate-900 transition-all';
-                contentG.classList.remove('hidden');
-                contentU.classList.add('hidden');
+            if (tab === "gsheets") {
+                btnG.className = "flex-1 py-2 px-3 text-sm font-medium rounded-lg bg-white text-blue-600 shadow-sm transition-all";
+                btnU.className = "flex-1 py-2 px-3 text-sm font-medium rounded-lg text-slate-600 hover:text-slate-900 transition-all";
+                contentG.classList.remove("hidden");
+                contentU.classList.add("hidden");
             } else {
-                btnU.className = 'flex-1 py-2 px-3 text-sm font-medium rounded-lg bg-white text-blue-600 shadow-sm transition-all';
-                btnG.className = 'flex-1 py-2 px-3 text-sm font-medium rounded-lg text-slate-600 hover:text-slate-900 transition-all';
-                contentU.classList.remove('hidden');
-                contentG.classList.add('hidden');
+                btnU.className = "flex-1 py-2 px-3 text-sm font-medium rounded-lg bg-white text-blue-600 shadow-sm transition-all";
+                btnG.className = "flex-1 py-2 px-3 text-sm font-medium rounded-lg text-slate-600 hover:text-slate-900 transition-all";
+                contentU.classList.remove("hidden");
+                contentG.classList.add("hidden");
             }
         }
 
         function loadFromGoogleSheets() {
-            const url = document.getElementById('gsheetUrlInput').value.trim();
+            const url = document.getElementById("gsheetUrlInput").value.trim();
             if (!url) {
-                showToast('Sila masukkan pautan CSV Google Sheets terlebih dahulu.', 'error');
+                showToast("Sila masukkan pautan CSV Google Sheets terlebih dahulu.", "error");
                 return;
             }
             fetchGoogleSheetCsv(url, false);
         }
 
         async function fetchGoogleSheetCsv(url, isAutoLoad = false) {
-            const btn = document.getElementById('loadGsheetBtn');
+            const btn = document.getElementById("loadGsheetBtn");
             const originalHtml = btn.innerHTML;
             btn.disabled = true;
             btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> <span>Memuatkan data...</span>`;
             lucide.createIcons();
 
             try {
-                const response = await fetch(url);
-                if (!response.ok) throw new Error('Gagal mencapai pautan CSV. Pastikan helaian telah diterbitkan ke web.');
-                const csvText = await response.text();
-                
-                const workbook = XLSX.read(csvText, { type: 'string' });
-                const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
-                const rawRows = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
+                await assertRole(
+                    ALLOWED_ROLES_IMPORT,
+                    "Hanya pentadbir boleh mengimport data Google Sheets ke Supabase."
+                );
+                const validatedUrl = validateGoogleSheetsCsvUrl(url);
+                const response = await fetch(validatedUrl, {
+                    method: "GET",
+                    credentials: "omit",
+                    cache: "no-store",
+                    referrerPolicy: "no-referrer"
+                });
+                if (!response.ok) throw new Error("Gagal mencapai pautan CSV. Pastikan helaian telah diterbitkan ke web.");
 
-                const parsedData = mapSpreadsheetRows(rawRows);
-                if (parsedData.length === 0) {
-                    throw new Error('Tiada rekod sah ditemui dalam fail CSV tersebut.');
+                const contentType = (response.headers.get("content-type") || "").toLowerCase();
+                if (contentType.includes("text/html")) {
+                    throw new Error("Respons bukan CSV (kemungkinan pautan HTML/log masuk).");
                 }
 
-                if (!isAdminUnlocked) throw new Error('Hanya pentadbir boleh mengimport data ke Supabase.');
+                const csvText = await response.text();
+                const workbook = XLSX.read(csvText, { type: "string" });
+                const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                const rawRows = XLSX.utils.sheet_to_json(firstSheet, { defval: "" });
+
+                const parsedData = mapSpreadsheetRows(rawRows);
+                if (parsedData.length === 0) throw new Error("Tiada rekod sah ditemui dalam fail CSV tersebut.");
+
                 const imported = await upsertAssetsToSupabase(parsedData);
                 await fetchAssetsFromSupabase();
                 if (!isAutoLoad) {
                     closeSourceModal();
-                    showToast(`Import selesai: ${imported} rekod diproses ke Supabase.`, 'success');
+                    showToast(`Import selesai: ${imported} rekod diproses ke Supabase.`, "success");
                 }
             } catch (error) {
                 console.error(error);
                 if (isAutoLoad) {
-                    loadDataset([], 'Supabase Database', 'amber');
-                    showToast('Gagal mengimport Google Sheets ke Supabase.', 'error');
+                    loadDataset([], "Supabase Database", "amber");
+                    showToast("Gagal mengimport Google Sheets ke Supabase.", "error");
                 } else {
-                    showToast(error.message || 'Ralat semasa memuatkan Google Sheets.', 'error');
+                    showToast(error.message || "Ralat semasa memuatkan Google Sheets.", "error");
                 }
             } finally {
                 btn.disabled = false;
@@ -1929,20 +1723,20 @@
         }
 
         function setupDragAndDrop() {
-            const dropZone = document.getElementById('dropZone');
-            ['dragenter', 'dragover'].forEach(evt => {
+            const dropZone = document.getElementById("dropZone");
+            ["dragenter", "dragover"].forEach(evt => {
                 dropZone.addEventListener(evt, e => {
                     e.preventDefault();
-                    dropZone.classList.add('border-blue-500', 'bg-blue-50');
+                    dropZone.classList.add("border-blue-500", "bg-blue-50");
                 });
             });
-            ['dragleave', 'drop'].forEach(evt => {
+            ["dragleave", "drop"].forEach(evt => {
                 dropZone.addEventListener(evt, e => {
                     e.preventDefault();
-                    dropZone.classList.remove('border-blue-500', 'bg-blue-50');
+                    dropZone.classList.remove("border-blue-500", "bg-blue-50");
                 });
             });
-            dropZone.addEventListener('drop', e => {
+            dropZone.addEventListener("drop", e => {
                 const files = e.dataTransfer.files;
                 if (files.length > 0) processUploadedFile(files[0]);
             });
@@ -1951,36 +1745,45 @@
         function handleFileUpload(event) {
             const file = event.target.files[0];
             if (file) processUploadedFile(file);
-            event.target.value = '';
+            event.target.value = "";
         }
 
-        function processUploadedFile(file) {
+        async function processUploadedFile(file) {
+            try {
+                await assertRole(
+                    ALLOWED_ROLES_IMPORT,
+                    "Hanya pentadbir boleh memuat naik dan mengimport fail ke Supabase."
+                );
+            } catch (error) {
+                showToast(error.message, "error");
+                return;
+            }
+
             const reader = new FileReader();
             reader.onload = function(e) {
                 try {
                     const data = new Uint8Array(e.target.result);
-                    const workbook = XLSX.read(data, { type: 'array' });
+                    const workbook = XLSX.read(data, { type: "array" });
                     const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
-                    const rawRows = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
+                    const rawRows = XLSX.utils.sheet_to_json(firstSheet, { defval: "" });
                     const parsedData = mapSpreadsheetRows(rawRows);
 
                     if (parsedData.length === 0) {
-                        showToast('Tiada rekod sah ditemui dalam fail yang dimuat naik.', 'error');
+                        showToast("Tiada rekod sah ditemui dalam fail yang dimuat naik.", "error");
                         return;
                     }
 
-                    if (!isAdminUnlocked) throw new Error('Hanya pentadbir boleh mengimport data ke Supabase.');
                     upsertAssetsToSupabase(parsedData).then(async imported => {
                         await fetchAssetsFromSupabase();
                         closeSourceModal();
-                        showToast(`Berjaya memproses ${imported} rekod daripada ${file.name} ke Supabase.`, 'success');
+                        showToast(`Berjaya memproses ${imported} rekod daripada ${file.name} ke Supabase.`, "success");
                     }).catch(err => {
                         console.error(err);
-                        showToast(err.message || 'Gagal mengimport data ke Supabase.', 'error');
+                        showToast(err.message || "Gagal mengimport data ke Supabase.", "error");
                     });
                 } catch (err) {
                     console.error(err);
-                    showToast('Gagal membaca fail. Pastikan format adalah .xlsx, .xls, atau .csv.', 'error');
+                    showToast("Gagal membaca fail. Pastikan format adalah .xlsx, .xls, atau .csv.", "error");
                 }
             };
             reader.readAsArrayBuffer(file);
@@ -1988,35 +1791,41 @@
 
         async function makeRecordKey(asset) {
             const canonical = [asset.kategori, asset.namaPengguna, asset.lokasi, asset.model, asset.noAset, asset.serialNumber, asset.hostnameIp, asset.spesifikasi]
-                .map(value => String(value || '').trim().toLowerCase()).join('|');
-            const bytes = new TextEncoder().encode(canonical);
-            const digest = await crypto.subtle.digest('SHA-256', bytes);
-            return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
+                .map(value => String(value || "").trim().toLowerCase()).join("|");
+            const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(canonical));
+            return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, "0")).join("");
         }
 
         async function upsertAssetsToSupabase(assets) {
-            if (!isAdminUnlocked) throw new Error('Sesi pentadbir diperlukan untuk mengimport data.');
+            await assertRole(
+                ALLOWED_ROLES_IMPORT,
+                "Akses ditolak. Hanya akaun Admin boleh mengimport data ke Supabase."
+            );
+            if (!Array.isArray(assets) || assets.length === 0) {
+                throw new Error("Tiada data sah untuk diimport.");
+            }
+
             const payload = [];
             for (const asset of assets) {
                 const recordKey = await makeRecordKey(asset);
                 payload.push({
                     record_key: recordKey,
-                    kategori: asset.kategori || '',
-                    nama_pengguna: asset.namaPengguna || '',
-                    lokasi: asset.lokasi || '',
-                    model: asset.model || '',
-                    no_aset: asset.noAset || '',
-                    serial_number: asset.serialNumber || '',
-                    hostname_ip: asset.hostnameIp || '',
-                    spesifikasi_peralatan: asset.spesifikasi || '',
-                    sync_source: 'html_import'
+                    kategori: String(asset.kategori || "").slice(0, 50),
+                    nama_pengguna: String(asset.namaPengguna || "").slice(0, 200),
+                    lokasi: String(asset.lokasi || "").slice(0, 250),
+                    model: String(asset.model || "").slice(0, 200),
+                    no_aset: String(asset.noAset || "").slice(0, 100),
+                    serial_number: String(asset.serialNumber || "").slice(0, 150),
+                    hostname_ip: String(asset.hostnameIp || "").slice(0, 200),
+                    spesifikasi_peralatan: String(asset.spesifikasi || "").slice(0, 2000),
+                    sync_source: "html_import"
                 });
             }
-            // Hantar secara kelompok kecil untuk mengelakkan had payload.
+
             let processed = 0;
             for (let i = 0; i < payload.length; i += 100) {
                 const batch = payload.slice(i, i + 100);
-                const { error } = await supabaseClient.from('aset_ict').upsert(batch, { onConflict: 'record_key' });
+                const { error } = await supabaseClient.from("aset_ict").upsert(batch, { onConflict: "record_key" });
                 if (error) throw error;
                 processed += batch.length;
             }
@@ -2028,117 +1837,75 @@
                 const rowKeys = Object.keys(row);
                 for (const pKey of possibleKeys) {
                     const found = rowKeys.find(k => k.trim().toLowerCase() === pKey.toLowerCase());
-                    if (found && String(row[found]).trim() !== '') {
-                        return String(row[found]).trim();
-                    }
+                    if (found && String(row[found]).trim() !== "") return String(row[found]).trim();
                 }
                 for (const pKey of possibleKeys) {
                     const found = rowKeys.find(k => k.trim().toLowerCase().includes(pKey.toLowerCase()));
-                    if (found && String(row[found]).trim() !== '') {
-                        return String(row[found]).trim();
-                    }
+                    if (found && String(row[found]).trim() !== "") return String(row[found]).trim();
                 }
-                return '';
+                return "";
             };
 
             return rows.map(row => {
-                let kategori = findVal(row, ['kategori', 'jenis', 'category', 'type', 'jenis peralatan']);
-                const namaPengguna = findVal(row, ['nama pengguna', 'pengguna', 'nama', 'user', 'pemilik', 'seliaan']);
-                const lokasi = findVal(row, ['lokasi', 'bahagian', 'unit', 'location', 'tempat']);
-                const model = findVal(row, ['model', 'jenama', 'brand', 'peralatan']);
-                const noAset = findVal(row, ['no aset', 'no. aset', 'nombor aset', 'asset no', 'no siri aset']);
-                const serialNumber = findVal(row, ['serial number', 'no siri', 'no. siri', 'serial', 'sn', 's/n']);
-                
-                let hostnameIp = findVal(row, ['hostname/ip address', 'hostname / ip address', 'hostname/ip', 'ip/hostname']);
+                const rawKategori = findVal(row, ["kategori", "jenis", "category", "type", "jenis peralatan"]);
+                const namaPengguna = findVal(row, ["nama pengguna", "pengguna", "nama", "user", "pemilik", "seliaan"]);
+                const lokasi = findVal(row, ["lokasi", "bahagian", "unit", "location", "tempat"]);
+                const model = findVal(row, ["model", "jenama", "brand", "peralatan"]);
+                const noAset = findVal(row, ["no aset", "no. aset", "nombor aset", "asset no", "no siri aset"]);
+                const serialNumber = findVal(row, ["serial number", "no siri", "no. siri", "serial", "sn", "s/n"]);
+
+                let hostnameIp = findVal(row, ["hostname/ip address", "hostname / ip address", "hostname/ip", "ip/hostname"]);
                 if (!hostnameIp) {
-                    const host = findVal(row, ['hostname', 'host name', 'nama komputer']);
-                    const ip = findVal(row, ['ip address', 'ip', 'alamat ip']);
-                    hostnameIp = [host, ip].filter(Boolean).join(' / ');
+                    const host = findVal(row, ["hostname", "host name", "nama komputer"]);
+                    const ip = findVal(row, ["ip address", "ip", "alamat ip"]);
+                    hostnameIp = [host, ip].filter(Boolean).join(" / ");
                 }
 
-                const spesifikasi = findVal(row, ['spesifikasi peralatan', 'spesifikasi', 'specs', 'specification', 'butiran']);
+                const spesifikasi = findVal(row, ["spesifikasi peralatan", "spesifikasi", "specs", "specification", "butiran"]);
+                const kategori = normalizeCategory(rawKategori, model, spesifikasi);
 
-                kategori = normalizeCategory(kategori, model, spesifikasi);
-
-                return {
-                    kategori,
-                    namaPengguna,
-                    lokasi,
-                    model,
-                    noAset,
-                    serialNumber,
-                    hostnameIp,
-                    spesifikasi
-                };
+                return { kategori, namaPengguna, lokasi, model, noAset, serialNumber, hostnameIp, spesifikasi };
             }).filter(item => item.namaPengguna || item.model || item.noAset);
         }
 
         function normalizeCategory(rawCat, model, specs) {
             const combined = `${rawCat} ${model} ${specs}`.toLowerCase();
-            const catLower = (rawCat || '').toLowerCase();
-
-            if (catLower.includes('laptop') || catLower.includes('riba') || catLower.includes('notebook')) return 'Laptop';
-            if (catLower.includes('pencetak') || catLower.includes('printer') || catLower.includes('cetak')) return 'Pencetak';
-            if (catLower.includes('komputer') || catLower.includes('desktop') || catLower.includes('pc')) return 'Komputer';
-
-            if (/(laptop|notebook|thinkpad|latitude|elitebook|probook|xps|macbook|zenbook|vivobook)/i.test(combined)) {
-                return 'Laptop';
-            }
-            if (/(printer|pencetak|laserjet|ecotank|imageclass|deskjet|officejet|brother hl|epson l|canon mf|mfp)/i.test(combined)) {
-                return 'Pencetak';
-            }
-            return 'Komputer';
+            const catLower = (rawCat || "").toLowerCase();
+            if (catLower.includes("laptop") || catLower.includes("riba") || catLower.includes("notebook")) return "Laptop";
+            if (catLower.includes("pencetak") || catLower.includes("printer") || catLower.includes("cetak")) return "Pencetak";
+            if (catLower.includes("komputer") || catLower.includes("desktop") || catLower.includes("pc")) return "Komputer";
+            if (/(laptop|notebook|thinkpad|latitude|elitebook|probook|xps|macbook|zenbook|vivobook)/i.test(combined)) return "Laptop";
+            if (/(printer|pencetak|laserjet|ecotank|imageclass|deskjet|officejet|brother hl|epson l|canon mf|mfp)/i.test(combined)) return "Pencetak";
+            return "Komputer";
         }
 
         function downloadCsvTemplate() {
-            const headers = [
-                "Kategori",
-                "Nama Pengguna",
-                "Lokasi",
-                "Model",
-                "No Aset",
-                "Serial Number",
-                "Hostname/IP Address",
-                "Spesifikasi Peralatan"
-            ];
-            const sampleRow = [
-                "Laptop",
-                "Ahmad bin Ismail",
-                "Bahagian ICT, Aras 3",
-                "Dell Latitude 5430",
-                "KKM/ICT/2024/L001",
-                "DL5430-892341A",
-                "ICT-AHMAD-LT / 10.22.14.101",
-                "Intel Core i7, 16GB RAM, 512GB SSD, Windows 11 Pro"
-            ];
-
-            const csvContent = [
-                headers.join(','),
-                sampleRow.map(v => `"${v}"`).join(',')
-            ].join('\n');
-
-            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const headers = ["Kategori", "Nama Pengguna", "Lokasi", "Model", "No Aset", "Serial Number", "Hostname/IP Address", "Spesifikasi Peralatan"];
+            const sampleRow = ["Laptop", "Contoh Pengguna", "Bahagian ICT, Aras 3", "Dell Latitude 5430", "ASET/ICT/2026/L001", "DL5430-000000", "ICT-LT-01 / 10.0.0.10", "Intel Core i7, 16GB RAM, 512GB SSD, Windows 11 Pro"];
+            const csvContent = [headers.join(","), sampleRow.map(v => `"${sanitizeSpreadsheetCell(v).replace(/"/g, '""')}"`).join(",")].join("\n");
+            const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
             const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
+            const a = document.createElement("a");
             a.href = url;
-            a.download = 'templat_aset_ict.csv';
+            a.download = "templat_aset_ict.csv";
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
             URL.revokeObjectURL(url);
-            showToast('Templat CSV berjaya dimuat turun.', 'success');
+            showToast("Templat CSV berjaya dimuat turun.", "success");
         }
 
         function resetToSampleData() {
-            document.getElementById('gsheetUrlInput').value = '';
+            document.getElementById("gsheetUrlInput").value = "";
             closeSourceModal();
-            fetchAssetsFromSupabase().then(() => showToast('Paparan disegerakkan semula dengan Supabase.', 'success'))
-                .catch(error => showToast(error.message || 'Gagal memuat semula Supabase.', 'error'));
+            fetchAssetsFromSupabase()
+                .then(() => showToast("Paparan disegerakkan semula dengan Supabase.", "success"))
+                .catch(error => showToast(error.message || "Gagal memuat semula Supabase.", "error"));
         }
 
         // ================= UTILITI =================
         function escapeHtml(text) {
-            if (text === null || text === undefined) return '';
+            if (text === null || text === undefined) return "";
             return String(text)
                 .replace(/&/g, "&amp;")
                 .replace(/</g, "&lt;")
@@ -2147,37 +1914,26 @@
                 .replace(/'/g, "&#039;");
         }
 
-        function showToast(message, type = 'success') {
-            const container = document.getElementById('toastContainer');
-            const toast = document.createElement('div');
-            
-            const bgClass = type === 'error' ? 'bg-red-600' : 'bg-slate-900';
-            const iconName = type === 'error' ? 'alert-circle' : 'check-circle-2';
+        function showToast(message, type = "success") {
+            const container = document.getElementById("toastContainer");
+            const toast = document.createElement("div");
+            const bgClass = type === "error" ? "bg-red-600" : "bg-slate-900";
+            const iconName = type === "error" ? "alert-circle" : "check-circle-2";
 
             toast.className = `${bgClass} text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 text-sm font-medium transform transition-all duration-300 translate-y-2 opacity-0 pointer-events-auto max-w-sm`;
             toast.innerHTML = `<i data-lucide="${iconName}" class="w-4 h-4 shrink-0"></i><span>${escapeHtml(message)}</span>`;
 
             container.appendChild(toast);
             lucide.createIcons();
-
-            requestAnimationFrame(() => {
-                toast.classList.remove('translate-y-2', 'opacity-0');
-            });
-
+            requestAnimationFrame(() => toast.classList.remove("translate-y-2", "opacity-0"));
             setTimeout(() => {
-                toast.classList.add('translate-y-2', 'opacity-0');
+                toast.classList.add("translate-y-2", "opacity-0");
                 setTimeout(() => toast.remove(), 300);
             }, 3500);
         }
 
-        // Nyahaktifkan menu konteks klik kanan pada seluruh halaman.
-        // Ini hanya sekatan UI dan bukan kawalan keselamatan sebenar.
-        document.addEventListener('contextmenu', event => {
-            event.preventDefault();
-        });
-
-        document.addEventListener('keydown', e => {
-            if (e.key === 'Escape') {
+        document.addEventListener("keydown", e => {
+            if (e.key === "Escape") {
                 closeDetailModal();
                 closeSourceModal();
                 closePasswordModal();
