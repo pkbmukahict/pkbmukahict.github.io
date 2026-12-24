@@ -141,7 +141,7 @@
                 </button>
 
                 <p class="text-[11px] text-center text-slate-400">
-                    Akses menggunakan akaun Supabase yang telah didaftarkan oleh pentadbir sistem.
+                    Akses menggunakan akaun Supabase yang telah didaftarkan oleh pentadbir sistem. Sesi akan tamat apabila tab ditutup.
                 </p>
             </form>
         </div>
@@ -723,11 +723,55 @@
         /**
          * KONFIGURASI SUPABASE & KESELAMATAN
          * Publishable key sahaja di klien; jangan letak service_role key.
+         * Sesi disimpan dalam sessionStorage (bukan localStorage) supaya hilang apabila tab ditutup.
          */
         const SUPABASE_URL = "https://lddwqnmzywsyoadbvpor.supabase.co";
         const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_aQlMr6KiAK7WjRljjchcUA_j5oUBfil";
-        const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
         const SESSION_ACCESS_KEY = "ict_pkb_site_unlocked";
+
+        const memoryStorage = Object.create(null);
+        const sessionOnlyStorage = {
+            getItem: (key) => {
+                try {
+                    return window.sessionStorage.getItem(key);
+                } catch {
+                    return Object.prototype.hasOwnProperty.call(memoryStorage, key) ? memoryStorage[key] : null;
+                }
+            },
+            setItem: (key, value) => {
+                try {
+                    window.sessionStorage.setItem(key, value);
+                } catch {
+                    memoryStorage[key] = value;
+                }
+            },
+            removeItem: (key) => {
+                try {
+                    window.sessionStorage.removeItem(key);
+                } catch {
+                    delete memoryStorage[key];
+                }
+            }
+        };
+
+        // Bersihkan sebarang sesi lama yang mungkin pernah tersimpan dalam localStorage
+        try {
+            const projectRef = new URL(SUPABASE_URL).hostname.split(".")[0];
+            window.localStorage.removeItem(`sb-${projectRef}-auth-token`);
+        } catch {}
+
+        const supabaseClient = window.supabase.createClient(
+            SUPABASE_URL,
+            SUPABASE_PUBLISHABLE_KEY,
+            {
+                auth: {
+                    storage: sessionOnlyStorage,
+                    persistSession: true,
+                    autoRefreshToken: true,
+                    detectSessionInUrl: false
+                }
+            }
+        );
 
         const ALLOWED_GSHEET_HOSTS = new Set([
             "docs.google.com",
@@ -799,10 +843,6 @@
             return role;
         }
 
-        async function getCurrentUserRole() {
-            return await fetchFreshUserRole();
-        }
-
         async function getCurrentUserEmail() {
             const { data: { user }, error } = await supabaseClient.auth.getUser();
             if (error) throw error;
@@ -818,6 +858,38 @@
         let currentPage = 1;
         let pageSize = 10;
         let currentDetailAssetId = null;
+        let isSigningOutOnExit = false;
+
+        function forceSignOutOnClose() {
+            if (isSigningOutOnExit) return;
+            isSigningOutOnExit = true;
+
+            sessionOnlyStorage.removeItem(SESSION_ACCESS_KEY);
+
+            let accessToken = null;
+            try {
+                const projectRef = new URL(SUPABASE_URL).hostname.split(".")[0];
+                const raw = sessionOnlyStorage.getItem(`sb-${projectRef}-auth-token`);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    accessToken = parsed?.access_token || parsed?.currentSession?.access_token || null;
+                }
+                sessionOnlyStorage.removeItem(`sb-${projectRef}-auth-token`);
+            } catch {}
+
+            if (accessToken) {
+                fetch(`${SUPABASE_URL}/auth/v1/logout`, {
+                    method: "POST",
+                    headers: {
+                        "apikey": SUPABASE_PUBLISHABLE_KEY,
+                        "Authorization": `Bearer ${accessToken}`
+                    },
+                    keepalive: true
+                }).catch(() => {});
+            }
+        }
+
+        window.addEventListener("pagehide", forceSignOutOnClose);
 
         // ================= KAWALAN AKSES LAMAN (SUPABASE AUTH) =================
         document.addEventListener("DOMContentLoaded", async () => {
@@ -828,11 +900,13 @@
                 if (session) {
                     unlockSiteInterface();
                 } else {
+                    showLoginScreen();
                     const input = document.getElementById("siteEmailInput");
                     if (input) setTimeout(() => input.focus(), 50);
                 }
             } catch (error) {
                 console.error("Gagal menyemak sesi Supabase:", error);
+                showLoginScreen();
                 showToast("Tidak dapat menghubungi Supabase. Semak konfigurasi dan sambungan internet.", "error");
             }
 
@@ -841,7 +915,7 @@
                     isAdminUnlocked = false;
                     canManageAssetsUnlocked = false;
                     currentDetailAssetId = null;
-                    sessionStorage.removeItem(SESSION_ACCESS_KEY);
+                    sessionOnlyStorage.removeItem(SESSION_ACCESS_KEY);
                     updateAdminLockUI();
                     showLoginScreen();
                 }
@@ -850,6 +924,7 @@
 
         async function verifySiteAccess(event) {
             event.preventDefault();
+            isSigningOutOnExit = false;
             const email = document.getElementById("siteEmailInput").value.trim();
             const password = document.getElementById("sitePasswordInput").value;
             const submit = event.submitter;
@@ -861,7 +936,7 @@
             try {
                 const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
                 if (error) throw error;
-                sessionStorage.setItem(SESSION_ACCESS_KEY, "true");
+                sessionOnlyStorage.setItem(SESSION_ACCESS_KEY, "true");
                 unlockSiteInterface();
                 showToast("Log masuk berjaya.", "success");
             } catch (error) {
@@ -895,9 +970,13 @@
             isAdminUnlocked = false;
             canManageAssetsUnlocked = false;
             currentDetailAssetId = null;
-            sessionStorage.removeItem(SESSION_ACCESS_KEY);
+            sessionOnlyStorage.removeItem(SESSION_ACCESS_KEY);
             updateAdminLockUI();
-            await supabaseClient.auth.signOut();
+            try {
+                await supabaseClient.auth.signOut();
+            } catch (error) {
+                console.error("Ralat log keluar:", error);
+            }
             closeDetailModal();
             closeSourceModal();
             closePasswordModal();
